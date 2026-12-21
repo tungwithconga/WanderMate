@@ -1,0 +1,24 @@
+# Gói Free của Supabase không có backup tự động. Sao lưu hằng tuần thành artifact của repo (giữ 28 ngày ≈ 4 bản).
+# Secret SUPABASE_DB_URL: chuỗi Session pooler dạng postgresql://user:pass@host:5432/postgres
+name: Sao lưu database
+on:
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cài pg_dump 16
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16 || sudo apt-get install -y -qq postgresql-client
+      - name: pg_dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: pg_dump "$DB_URL" --no-owner --no-privileges -n public -f "wandermate-$(date +%F).sql"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wandermate-db-${{ github.run_id }}
+          path: wandermate-*.sql
+          retention-days: 28

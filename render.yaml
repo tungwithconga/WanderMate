@@ -1,0 +1,30 @@
+# Render Blueprint: New > Blueprint > chọn repo. Điền các biến sync: false trên dashboard.
+services:
+  - type: web
+    name: wandermate-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL            # Supabase > Connect > Session pooler (dạng JDBC, thêm ?sslmode=require)
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false
+      - key: APP_CORS_ORIGINS  # ví dụ https://wandermate.vercel.app
+        sync: false
+      - key: APP_FRONTEND_URL
+        sync: false
