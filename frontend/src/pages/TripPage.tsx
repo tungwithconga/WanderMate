@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CalendarPlus, CloudRain, Copy, CopyPlus, FileSpreadsheet, Inbox, KeyRound, Loader2, Lock, MapPin, Moon, Navigation, Pencil, PlusCircle, Printer, Search, Sun, Sunrise, Sunset, Trash2, Users, Wallet } from 'lucide-react';
+import { CalendarPlus, CloudRain, Copy, CopyPlus, FileSpreadsheet, History, Inbox, KeyRound, Loader2, Lock, MapPin, Moon, Navigation, Pencil, PlusCircle, Printer, Search, Sun, Sunrise, Sunset, Trash2, Users, Wallet } from 'lucide-react';
 import { AppHeader, Attribution } from '@/components/AppHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import { IndoorAlternativesModal } from '@/components/IndoorAlternativesModal';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { TripItemCard } from '@/components/TripItemCard';
 import { TripLogisticsCard } from '@/components/TripLogisticsCard';
+import { WeatherStrip } from '@/components/WeatherStrip';
 import { useGroup, useGroupAction } from '@/hooks/useGroup';
 import { useServerWakeContext } from '@/hooks/useServerWake';
 import { useEditCode, useTrip, useTripMutations } from '@/hooks/useTrip';
@@ -241,6 +242,10 @@ export default function TripPage() {
           onSave={(payload) => m.rename.mutate({ ...payload, expectedVersion: trip.version })}
         />
 
+        {weatherQ.data && weatherQ.data.length > 0 && (
+          <WeatherStrip weather={weatherQ.data} />
+        )}
+
         {/* Thanh chuyển ngày sticky tiện bấm bằng ngón cái trên mobile */}
         <nav
           aria-label="Chuyển nhanh theo ngày"
@@ -284,7 +289,9 @@ export default function TripPage() {
           <div className="grid min-w-0 gap-5 lg:order-1">
         {days.map((d) => {
           const dayDate = addDays(trip.startDate, d - 1);
-          const dayWeather = weatherQ.data?.find((w) => w.date === dayDate);
+          const rawDayWeather = weatherQ.data?.find((w) => w.date === dayDate);
+          const dayWeather = rawDayWeather && rawDayWeather.dataSource !== 'UNAVAILABLE' ? rawDayWeather : undefined;
+          const isHistoricalWeather = dayWeather?.dataSource === 'HISTORICAL_AVG';
           const isRainy = !!dayWeather && ((dayWeather.rainChance ?? 0) >= 50 || dayWeather.weatherCode >= 51);
           const dayItems = trip.items.filter((i) => i.dayIndex === d);
           const dayTotal = dayItems.reduce((n, i) => {
@@ -301,11 +308,17 @@ export default function TripPage() {
                   <h2 className="text-headline-md">Ngày {d} · {viDateLong(dayDate)}</h2>
                   <p className="text-xs text-muted-foreground tabular-nums">
                     {dayItems.length ? `${dayItems.length} hoạt động${dayTotal ? ` · Dự kiến ${vnd(dayTotal)}` : ''}` : 'Chưa có hoạt động'}
-                    {dayWeather && ` · ${dayWeather.description}${dayWeather.rainChance != null ? ` (${dayWeather.rainChance}% mưa)` : ''}`}
+                    {dayWeather &&
+                      ` · ${dayWeather.tempMin != null && dayWeather.tempMax != null ? `${Math.round(dayWeather.tempMin)}–${Math.round(dayWeather.tempMax)}°C, ` : ''}${dayWeather.description}${dayWeather.rainChance != null ? ` (${dayWeather.rainChance}% mưa)` : ''}`}
                   </p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {isHistoricalWeather && (
+                  <Badge variant="outline" className="shrink-0 border-indigo-400/30 bg-indigo-500/15 text-indigo-200">
+                    <History className="size-3" /> Tham khảo {dayWeather.historicalYears ?? 3} năm
+                  </Badge>
+                )}
                 {isRainy && (
                   <Badge variant="warn" className="shrink-0">
                     <CloudRain className="size-3" /> Có thể mưa

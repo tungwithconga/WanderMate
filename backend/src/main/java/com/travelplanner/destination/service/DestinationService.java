@@ -15,9 +15,11 @@ import com.travelplanner.destination.dto.GeoResult;
 import com.travelplanner.destination.dto.PlaceCategory;
 import com.travelplanner.destination.dto.PlaceDto;
 import com.travelplanner.destination.entity.DestinationCacheEntity;
+import com.travelplanner.destination.service.VnDestinationCatalog.VnDestination;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -28,6 +30,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -52,19 +55,27 @@ public class DestinationService implements DisposableBean {
     private final PlacesClient places;
     private final CoverImageClient covers;
     private final DestinationCacheStore store;
+    private final VnDestinationCatalog catalog;
     private final Clock clock;
     private final Duration ttl;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final ConcurrentHashMap<String, CompletableFuture<DestinationLoad>> inFlight = new ConcurrentHashMap<>();
 
+    @Autowired
     public DestinationService(GeocodingClient geocoding, PlacesClient places, CoverImageClient covers,
-                              DestinationCacheStore store, Clock clock, AppProperties props) {
+                              DestinationCacheStore store, VnDestinationCatalog catalog, Clock clock, AppProperties props) {
         this.geocoding = geocoding;
         this.places = places;
         this.covers = covers;
         this.store = store;
+        this.catalog = catalog;
         this.clock = clock;
         this.ttl = Duration.ofDays(props.cache().destinationTtlDays());
+    }
+
+    public DestinationService(GeocodingClient geocoding, PlacesClient places, CoverImageClient covers,
+                              DestinationCacheStore store, Clock clock, AppProperties props) {
+        this(geocoding, places, covers, store, VnDestinationCatalog.loadDefault(), clock, props);
     }
 
     /** Tìm theo tên người dùng gõ. */
@@ -72,12 +83,19 @@ public class DestinationService implements DisposableBean {
         String norm = Texts.normalizeQuery(query);
         if (norm.isEmpty()) throw new IllegalArgumentException("Hãy nhập điểm đến");
         GeoResult geo = places.isDemo() ? null : store.findAlias(norm).orElse(null);
+        boolean newlyGeocoded = false;
         if (geo == null) {
             geo = geocoding.geocode(query.trim())
                     .orElseThrow(() -> new NotFoundException("Không tìm thấy điểm đến \"" + query.trim() + "\""));
-            if (!places.isDemo()) store.saveAlias(norm, geo, clock.instant());
+            newlyGeocoded = true;
         }
-        return load(geo);
+        Optional<VnDestination> vn = catalog.match(query, geo.displayName());
+        String cleanName = catalog.cleanDisplayName(geo.displayName(), vn);
+        GeoResult normalizedGeo = new GeoResult(geo.placeId(), cleanName, geo.lat(), geo.lon(), geo.countryCode());
+        if (newlyGeocoded && !places.isDemo()) {
+            store.saveAlias(norm, normalizedGeo, clock.instant());
+        }
+        return load(normalizedGeo, vn);
     }
 
     /** Đọc theo khóa (place_id) đã có từ lần tìm trước. */
@@ -87,26 +105,76 @@ public class DestinationService implements DisposableBean {
                 .or(() -> store.findAliasByKey(key))
                 .or(() -> places.isDemo() ? geocoding.geocode(key) : Optional.empty())
                 .orElseThrow(() -> new NotFoundException("Chưa có dữ liệu điểm đến này, hãy tìm lại từ trang chủ"));
-        return load(geo);
+        Optional<VnDestination> vn = catalog.match(geo.displayName(), key);
+        String cleanName = catalog.cleanDisplayName(geo.displayName(), vn);
+        return load(new GeoResult(geo.placeId(), cleanName, geo.lat(), geo.lon(), geo.countryCode()), vn);
     }
 
     DestinationLoad load(GeoResult geo) {
+        Optional<VnDestination> vn = catalog.match(geo.displayName(), geo.placeId());
+        String cleanName = catalog.cleanDisplayName(geo.displayName(), vn);
+        return load(new GeoResult(geo.placeId(), cleanName, geo.lat(), geo.lon(), geo.countryCode()), vn);
+    }
+
+    private DestinationLoad load(GeoResult geo, Optional<VnDestination> vn) {
         Optional<DestinationCacheEntity> cached = store.find(geo.placeId());
         Optional<DestinationData> fresh = cached.filter(this::isFresh).flatMap(store::read);
         if (fresh.isPresent()) {
-            return new DestinationLoad(fresh.get(), CacheStatus.HIT, cached.get().getUpdatedAt(), List.of());
+            DestinationData data = refreshCoverIfNeeded(cached.get(), fresh.get(), geo, vn);
+            return new DestinationLoad(data, CacheStatus.HIT, cached.get().getUpdatedAt(), List.of());
         }
-        return singleFlight(geo.placeId(), () -> fetchAndStore(geo, cached));
+        return singleFlight(geo.placeId(), () -> fetchAndStore(geo, vn, cached));
+    }
+
+    /**
+     * Nếu bản ghi cache còn hạn nhưng lưu ảnh bìa cũ (thiếu cờ phiên bản chuẩn hóa) hoặc tên hành chính dài,
+     * chỉ làm mới ảnh bìa + displayName (không gọi lại Geoapify, 0 credit) rồi lưu cập nhật vào cache.
+     */
+    private DestinationData refreshCoverIfNeeded(DestinationCacheEntity row, DestinationData data,
+                                                 GeoResult geo, Optional<VnDestination> vn) {
+        if (data.demo()) return data;
+        String targetName = geo.displayName() != null && !geo.displayName().isBlank() ? geo.displayName() : data.displayName();
+        boolean nameChanged = !Objects.equals(data.displayName(), targetName);
+        boolean coverOutdated = !DestinationCacheStore.isCoverCurrent(row)
+                || (data.cover() != null && !Integer.valueOf(CoverImage.CURRENT_VERSION).equals(data.cover().version()));
+        if (!nameChanged && !coverOutdated) return data;
+
+        CoverImage nextCover = data.cover();
+        boolean shouldPersist = nameChanged;
+        if (coverOutdated) {
+            if (!covers.isEnabled()) {
+                shouldPersist = true;
+            } else {
+                Optional<CoverImage> fetched = fetchCover(targetName, vn);
+                if (fetched.isPresent()) {
+                    nextCover = fetched.get();
+                    shouldPersist = true;
+                } else if (vn.isPresent() && data.cover() != null && data.cover().version() == null) {
+                    // Ảnh cũ chưa chuẩn hóa có thể sai vùng; không giữ lại khi ảnh mới không khớp
+                    nextCover = null;
+                }
+            }
+        }
+        DestinationData updated = new DestinationData(data.schema(), data.key(), targetName, data.lat(), data.lon(),
+                data.places(), nextCover, data.demo(), data.fetchedAt());
+        if (shouldPersist) {
+            try {
+                store.upsert(updated, row.getUpdatedAt());
+            } catch (RuntimeException e) {
+                log.warn("Không cập nhật được ảnh bìa chuẩn hóa cho {}: {}", data.key(), e.getMessage());
+            }
+        }
+        return updated;
     }
 
     boolean isFresh(DestinationCacheEntity row) {
         return row.getUpdatedAt().isAfter(clock.instant().minus(ttl));
     }
 
-    private DestinationLoad fetchAndStore(GeoResult geo, Optional<DestinationCacheEntity> cached) {
+    private DestinationLoad fetchAndStore(GeoResult geo, Optional<VnDestination> vn, Optional<DestinationCacheEntity> cached) {
         try {
             List<String> warnings = Collections.synchronizedList(new ArrayList<>());
-            DestinationData data = fetch(geo, warnings);
+            DestinationData data = fetch(geo, vn, warnings);
             Instant now = clock.instant();
             if (warnings.isEmpty() && !data.demo()) {
                 store.upsert(data, now);
@@ -126,17 +194,18 @@ public class DestinationService implements DisposableBean {
     }
 
     /** Gọi song song mọi nhóm địa điểm + ảnh bìa. Nhóm nào lỗi thì ghi cảnh báo; lỗi hết thì ném lỗi. */
-    private DestinationData fetch(GeoResult geo, List<String> warnings) {
+    private DestinationData fetch(GeoResult geo, Optional<VnDestination> vn, List<String> warnings) {
         Map<PlaceCategory, CompletableFuture<List<PlaceDto>>> jobs = new EnumMap<>(PlaceCategory.class);
         for (PlaceCategory c : PlaceCategory.values()) {
             jobs.put(c, CompletableFuture.supplyAsync(() -> places.search(c, geo.lat(), geo.lon()), executor));
         }
         CompletableFuture<Optional<CoverImage>> cover =
-                CompletableFuture.supplyAsync(() -> covers.find(geo.displayName()), executor)
+                CompletableFuture.supplyAsync(() -> fetchCover(geo.displayName(), vn), executor)
                         .exceptionally(e -> Optional.empty());
 
         Map<PlaceCategory, List<PlaceDto>> result = new EnumMap<>(PlaceCategory.class);
         ExternalApiException lastError = null;
+        int failed = 0;
         for (var e : jobs.entrySet()) {
             try {
                 result.put(e.getKey(), e.getValue().join());
@@ -144,13 +213,22 @@ public class DestinationService implements DisposableBean {
                 Throwable cause = ex.getCause();
                 lastError = cause instanceof ExternalApiException api ? api
                         : new ExternalApiException(String.valueOf(cause.getMessage()), cause);
+                failed++;
                 warnings.add("Chưa tải được nhóm " + e.getKey());
                 result.put(e.getKey(), List.of());
             }
         }
-        if (lastError != null && result.values().stream().allMatch(List::isEmpty)) throw lastError;
+        if (lastError != null && failed == jobs.size()) throw lastError;
         return new DestinationData(DestinationData.SCHEMA_VERSION, geo.placeId(), geo.displayName(), geo.lat(), geo.lon(),
                 result, cover.join().orElse(null), places.isDemo(), clock.instant());
+    }
+
+    private Optional<CoverImage> fetchCover(String displayName, Optional<VnDestination> vn) {
+        if (vn.isPresent()) {
+            VnDestination dest = vn.get();
+            return covers.find(dest.unsplashQuery(), dest.excludeKeywords());
+        }
+        return covers.find(displayName);
     }
 
     private DestinationLoad singleFlight(String key, Supplier<DestinationLoad> work) {

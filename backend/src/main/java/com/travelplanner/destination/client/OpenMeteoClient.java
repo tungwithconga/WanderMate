@@ -2,9 +2,9 @@ package com.travelplanner.destination.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.travelplanner.common.ExternalApiException;
+import com.travelplanner.destination.dto.WeatherDay;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import com.travelplanner.destination.dto.WeatherDay;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -12,16 +12,25 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Open-Meteo Forecast API: miễn phí, không cần key, dự báo tối đa 16 ngày tới. */
+/**
+ * Open-Meteo Forecast & Historical Archive API: miễn phí, không cần key.
+ * Forecast dự báo tối đa 16 ngày tới; Archive cung cấp dữ liệu quá khứ để tính trung bình nhiều năm.
+ */
 public class OpenMeteoClient implements WeatherClient {
 
-    static final int MAX_FORECAST_DAYS = 16;
+    public static final int MAX_FORECAST_DAYS = 16;
 
-    private final RestClient client;
+    private final RestClient forecastClient;
+    private final RestClient archiveClient;
     private final Clock clock;
 
-    public OpenMeteoClient(RestClient client, Clock clock) {
-        this.client = client;
+    public OpenMeteoClient(RestClient forecastClient, Clock clock) {
+        this(forecastClient, null, clock);
+    }
+
+    public OpenMeteoClient(RestClient forecastClient, RestClient archiveClient, Clock clock) {
+        this.forecastClient = forecastClient;
+        this.archiveClient = archiveClient;
         this.clock = clock;
     }
 
@@ -33,7 +42,7 @@ public class OpenMeteoClient implements WeatherClient {
         LocalDate end = to.isAfter(last) ? last : to;
         if (start.isAfter(end)) return List.of();          // chuyến đi quá xa, chưa có dự báo
         try {
-            JsonNode res = client.get()
+            JsonNode res = forecastClient.get()
                     .uri(b -> b.path("/v1/forecast")
                             .queryParam("latitude", lat)
                             .queryParam("longitude", lon)
@@ -50,6 +59,27 @@ public class OpenMeteoClient implements WeatherClient {
         }
     }
 
+    @Override
+    public List<HistoricalSample> archive(double lat, double lon, LocalDate from, LocalDate to) {
+        if (archiveClient == null || from.isAfter(to)) return List.of();
+        try {
+            JsonNode res = archiveClient.get()
+                    .uri(b -> b.path("/v1/archive")
+                            .queryParam("latitude", lat)
+                            .queryParam("longitude", lon)
+                            .queryParam("start_date", from)
+                            .queryParam("end_date", to)
+                            .queryParam("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum")
+                            .queryParam("timezone", "auto")
+                            .build())
+                    .retrieve()
+                    .body(JsonNode.class);
+            return parseArchive(res);
+        } catch (RestClientException e) {
+            throw new ExternalApiException("Open-Meteo Archive lỗi: " + e.getMessage(), e);
+        }
+    }
+
     static List<WeatherDay> parse(JsonNode res) {
         List<WeatherDay> out = new ArrayList<>();
         if (res == null) return out;
@@ -61,7 +91,26 @@ public class OpenMeteoClient implements WeatherClient {
                     LocalDate.parse(time.get(i).asText()), code, WeatherCodes.describe(code),
                     num(d.path("temperature_2m_min").path(i)), num(d.path("temperature_2m_max").path(i)),
                     d.path("precipitation_probability_max").path(i).isNumber() ? d.path("precipitation_probability_max").path(i).asInt() : null,
-                    dt(d.path("sunrise").path(i)), dt(d.path("sunset").path(i))));
+                    dt(d.path("sunrise").path(i)), dt(d.path("sunset").path(i)),
+                    null, WeatherDay.SOURCE_FORECAST, null));
+        }
+        return out;
+    }
+
+    public static List<HistoricalSample> parseArchive(JsonNode res) {
+        List<HistoricalSample> out = new ArrayList<>();
+        if (res == null) return out;
+        JsonNode d = res.path("daily");
+        JsonNode time = d.path("time");
+        for (int i = 0; i < time.size(); i++) {
+            JsonNode codeNode = d.path("weather_code").path(i);
+            Integer code = codeNode.isNumber() ? codeNode.asInt() : null;
+            out.add(new HistoricalSample(
+                    LocalDate.parse(time.get(i).asText()),
+                    code,
+                    num(d.path("temperature_2m_min").path(i)),
+                    num(d.path("temperature_2m_max").path(i)),
+                    num(d.path("precipitation_sum").path(i))));
         }
         return out;
     }

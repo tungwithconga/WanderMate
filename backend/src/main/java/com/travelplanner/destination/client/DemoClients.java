@@ -44,5 +44,10 @@ public final class DemoClients {
         public Optional<CoverImage> find(String query) {
             return Optional.empty();
         }
+
+        @Override
+        public boolean isEnabled() {
+            return false;
+        }
     }
 }

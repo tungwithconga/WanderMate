@@ -29,7 +29,8 @@ import {
   SLOT_LABEL,
   SLOTS,
 } from '@/lib/labels';
-import { mapsUrl, safeExternalUrl, vnd } from '@/lib/format';
+import { addDays, mapsUrl, safeExternalUrl, vnd } from '@/lib/format';
+import { buildStayBookingLinks } from '@/utils/bookingLinks';
 import { cn } from '@/lib/utils';
 import type { useTripMutations } from '@/hooks/useTrip';
 import type {
@@ -117,6 +118,16 @@ export function TripItemCard({
 
   const isExcluded = status === 'OPTION' || status === 'SKIPPED';
   const hasPracticalInfo = !!(item.phone || item.bookingStatus || item.bookingCode || ticketHref || participants.length);
+  const stayLinks =
+    item.itemType === 'STAY'
+      ? buildStayBookingLinks({
+          placeName: item.name,
+          destinationName: trip.destinationName,
+          checkIn: trip.startDate,
+          checkOut: addDays(trip.startDate, trip.nights),
+          guests: trip.people,
+        })
+      : null;
 
   const savePractical = () => {
     const trimmedUrl = urlInput.trim();
@@ -272,6 +283,41 @@ export function TripItemCard({
           )}
         </div>
       </div>
+
+      {/* Deep-link kiểm tra phòng trống & đối chiếu giá cho chỗ ở */}
+      {stayLinks && (
+        <div className="no-print mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+          <Button size="sm" className="min-h-9" asChild>
+            <a
+              href={stayLinks.booking}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Mở Booking.com với ngày nhận/trả phòng và số người của chuyến đi"
+            >
+              Xem phòng trống <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          </Button>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <span>Đối chiếu:</span>
+            <a
+              href={stayLinks.agoda}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 font-semibold text-slate-200 transition-colors hover:border-primary/40 hover:bg-white/10 hover:text-white"
+            >
+              Agoda <ExternalLink className="size-3" aria-hidden />
+            </a>
+            <a
+              href={stayLinks.googleHotels}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 font-semibold text-slate-200 transition-colors hover:border-primary/40 hover:bg-white/10 hover:text-white"
+            >
+              Google Hotels <ExternalLink className="size-3" aria-hidden />
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Đổi nhanh trạng thái 1 chạm trên mobile */}
       {canEdit && (

@@ -72,11 +72,13 @@ public final class RuleBasedItinerary {
     }
 
     static String weatherNote(WeatherDay w) {
-        if (w == null) return null;
+        if (w == null || !w.available()) return null;
         String t = w.tempMin() != null && w.tempMax() != null
                 ? String.format(" %.0f–%.0f°C", w.tempMin(), w.tempMax()) : "";
         String r = w.rainChance() != null ? ", khả năng mưa " + w.rainChance() + "%" : "";
-        return w.description() + t + r;
+        String ref = WeatherDay.SOURCE_HISTORICAL_AVG.equals(w.dataSource())
+                ? " (tham khảo " + (w.historicalYears() != null ? w.historicalYears() : 3) + " năm)" : "";
+        return w.description() + t + r + ref;
     }
 
     private static ItineraryItem free(String activity, String tip) {

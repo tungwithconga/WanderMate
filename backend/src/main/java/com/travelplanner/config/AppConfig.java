@@ -62,8 +62,12 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     public static RestClient.Builder http(Duration readTimeout) {
+        return http(Duration.ofSeconds(5), readTimeout);
+    }
+
+    public static RestClient.Builder http(Duration connectTimeout, Duration readTimeout) {
         var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout((int) Duration.ofSeconds(5).toMillis());
+        factory.setConnectTimeout((int) connectTimeout.toMillis());
         factory.setReadTimeout((int) readTimeout.toMillis());
         return RestClient.builder().requestFactory(factory);
     }
@@ -103,7 +107,13 @@ public class AppConfig implements WebMvcConfigurer {
 
     @Bean
     public WeatherClient weatherClient(Clock clock) {
-        return new OpenMeteoClient(http(Duration.ofSeconds(10)).baseUrl("https://api.open-meteo.com").build(), clock);
+        RestClient forecast = http(Duration.ofSeconds(3), Duration.ofSeconds(5))
+                .baseUrl("https://api.open-meteo.com")
+                .build();
+        RestClient archive = http(Duration.ofSeconds(3), Duration.ofSeconds(4))
+                .baseUrl("https://archive-api.open-meteo.com")
+                .build();
+        return new OpenMeteoClient(forecast, archive, clock);
     }
 
     @Bean
@@ -138,7 +148,7 @@ public class AppConfig implements WebMvcConfigurer {
     @Bean
     public CoverImageClient coverImageClient() {
         if (!props.unsplash().enabled()) return new DemoClients.NoCover();
-        return new UnsplashClient(http(Duration.ofSeconds(8))
+        return new UnsplashClient(http(Duration.ofSeconds(3), Duration.ofSeconds(5))
                 .baseUrl("https://api.unsplash.com")
                 .defaultHeader("Authorization", "Client-ID " + props.unsplash().accessKey())
                 .defaultHeader("Accept-Version", "v1")

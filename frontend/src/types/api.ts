@@ -5,6 +5,7 @@ export type BudgetLevel = 'TIET_KIEM' | 'TRUNG_BINH' | 'CAO_CAP';
 export type TravelStyle = 'NGHI_DUONG' | 'KHAM_PHA' | 'AM_THUC' | 'SAN_MAY';
 export type FoodGroup = 'DAC_SAN' | 'DIA_PHUONG' | 'CAFE_VIEW';
 export type CacheStatus = 'HIT' | 'MISS' | 'STALE';
+export type WeatherDataSource = 'FORECAST' | 'HISTORICAL_AVG' | 'UNAVAILABLE';
 export type Slot = 'MORNING' | 'NOON' | 'AFTERNOON' | 'EVENING';
 export type CostBasis = 'PER_PERSON' | 'PER_GROUP' | 'PER_NIGHT';
 export type ItemType = 'STAY' | 'FOOD' | 'SPOT' | 'SERVICE' | 'CUSTOM';
@@ -51,6 +52,7 @@ export interface CoverImage {
   author: string;
   authorUrl: string;
   source: string;
+  version?: number;
 }
 
 export interface DestinationSummary {
@@ -75,6 +77,9 @@ export interface WeatherDay {
   rainChance?: number;
   sunrise?: string;
   sunset?: string;
+  precipitationMm?: number;
+  dataSource?: WeatherDataSource;
+  historicalYears?: number;
 }
 
 export interface GoldenHour {

@@ -1,0 +1,198 @@
+[
+  {
+    "key": "da-lat",
+    "displayName": "Đà Lạt",
+    "aliases": ["da lat", "đà lạt", "dalat", "thành phố đà lạt", "thanh pho da lat", "tp đà lạt", "tp. đà lạt", "xứ sở sương mù"],
+    "unsplashQuery": "Da Lat pine forest misty lake Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "sapa", "sa pa", "hanoi", "ha noi", "ho chi minh", "saigon", "nha trang", "beach", "ocean"]
+  },
+  {
+    "key": "phu-quoc",
+    "displayName": "Phú Quốc",
+    "aliases": ["phu quoc", "phú quốc", "đặc khu phú quốc", "dac khu phu quoc", "thành phố phú quốc", "thanh pho phu quoc", "tp phú quốc", "huyện phú quốc", "đảo phú quốc", "đảo ngọc", "dao ngoc", "phu quoc island"],
+    "unsplashQuery": "Phu Quoc island beach sunset Vietnam",
+    "excludeKeywords": ["ha long", "halong", "ninh binh", "hanoi", "ha noi", "sapa", "sa pa", "hoi an", "da nang", "da lat", "dalat", "hue", "ho chi minh", "saigon", "rice terrace"]
+  },
+  {
+    "key": "da-nang",
+    "displayName": "Đà Nẵng",
+    "aliases": ["da nang", "đà nẵng", "danang", "thành phố đà nẵng", "thanh pho da nang", "tp đà nẵng", "tp. đà nẵng"],
+    "unsplashQuery": "Da Nang dragon bridge coastline beach Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "ho chi minh", "saigon", "phu quoc", "da lat", "ninh binh"]
+  },
+  {
+    "key": "hoi-an",
+    "displayName": "Hội An",
+    "aliases": ["hoi an", "hội an", "hoian", "thành phố hội an", "thanh pho hoi an", "phố cổ hội an", "pho co hoi an"],
+    "unsplashQuery": "Hoi An ancient town lanterns river Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "ho chi minh", "saigon", "phu quoc", "da lat", "ninh binh"]
+  },
+  {
+    "key": "sa-pa",
+    "displayName": "Sa Pa",
+    "aliases": ["sa pa", "sapa", "thị xã sa pa", "thi xa sa pa", "tx sa pa", "huyện sa pa", "fansipan"],
+    "unsplashQuery": "Sapa rice terraces misty mountains Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "hanoi", "ho chi minh", "saigon", "nha trang", "beach", "ocean"]
+  },
+  {
+    "key": "nha-trang",
+    "displayName": "Nha Trang",
+    "aliases": ["nha trang", "nhatrang", "thành phố nha trang", "thanh pho nha trang", "tp nha trang"],
+    "unsplashQuery": "Nha Trang turquoise bay beach coast Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon", "rice terrace"]
+  },
+  {
+    "key": "ha-long",
+    "displayName": "Hạ Long",
+    "aliases": ["ha long", "hạ long", "halong", "vịnh hạ long", "vinh ha long", "thành phố hạ long", "thanh pho ha long", "ha long bay", "halong bay"],
+    "unsplashQuery": "Ha Long Bay limestone karst emerald water Vietnam",
+    "excludeKeywords": ["phu quoc", "hoi an", "da nang", "da lat", "sapa", "ho chi minh", "saigon", "nha trang", "hue"]
+  },
+  {
+    "key": "ninh-binh",
+    "displayName": "Ninh Bình",
+    "aliases": ["ninh binh", "ninh bình", "ninhbinh", "thành phố ninh bình", "tỉnh ninh bình", "tràng an", "trang an", "tam cốc", "tam coc", "hoa lư"],
+    "unsplashQuery": "Ninh Binh Trang An Tam Coc karst river Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "da lat", "ho chi minh", "saigon", "nha trang", "beach"]
+  },
+  {
+    "key": "hue",
+    "displayName": "Huế",
+    "aliases": ["hue", "huế", "thành phố huế", "thanh pho hue", "tp huế", "thừa thiên huế", "thua thien hue", "cố đô huế"],
+    "unsplashQuery": "Hue imperial citadel Perfume River Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "sapa", "sa pa", "ho chi minh", "saigon", "nha trang", "da lat"]
+  },
+  {
+    "key": "ha-giang",
+    "displayName": "Hà Giang",
+    "aliases": ["ha giang", "hà giang", "hagiang", "thành phố hà giang", "tỉnh hà giang", "đồng văn", "dong van", "mã pì lèng", "ma pi leng"],
+    "unsplashQuery": "Ha Giang mountain pass winding road karst Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "ho chi minh", "saigon", "nha trang", "beach", "ocean"]
+  },
+  {
+    "key": "moc-chau",
+    "displayName": "Mộc Châu",
+    "aliases": ["moc chau", "mộc châu", "mocchau", "thị xã mộc châu", "huyện mộc châu", "cao nguyên mộc châu"],
+    "unsplashQuery": "Moc Chau green tea hills valley Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "ho chi minh", "saigon", "nha trang", "beach", "ocean"]
+  },
+  {
+    "key": "quy-nhon",
+    "displayName": "Quy Nhơn",
+    "aliases": ["quy nhon", "quy nhơn", "quynhon", "qui nhơn", "qui nhon", "thành phố quy nhơn", "eo gió", "kỳ co"],
+    "unsplashQuery": "Quy Nhon coastal beach turquoise sea cliffs Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon"]
+  },
+  {
+    "key": "phu-yen",
+    "displayName": "Phú Yên",
+    "aliases": ["phu yen", "phú yên", "phuyen", "tỉnh phú yên", "tuy hòa", "tuy hoa", "gành đá đĩa", "ganh da dia"],
+    "unsplashQuery": "Phu Yen rocky coast ocean beach Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon"]
+  },
+  {
+    "key": "cat-ba",
+    "displayName": "Cát Bà",
+    "aliases": ["cat ba", "cát bà", "catba", "đảo cát bà", "dao cat ba", "đặc khu cát hải", "cát hải", "vịnh lan hạ", "lan ha bay"],
+    "unsplashQuery": "Cat Ba island Lan Ha bay karst sea Vietnam",
+    "excludeKeywords": ["phu quoc", "hoi an", "da nang", "da lat", "sapa", "ho chi minh", "saigon", "hue", "nha trang"]
+  },
+  {
+    "key": "con-dao",
+    "displayName": "Côn Đảo",
+    "aliases": ["con dao", "côn đảo", "condao", "đặc khu côn đảo", "dac khu con dao", "huyện côn đảo", "quần đảo côn đảo"],
+    "unsplashQuery": "Con Dao island clear water beach coast Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon"]
+  },
+  {
+    "key": "mui-ne",
+    "displayName": "Mũi Né",
+    "aliases": ["mui ne", "mũi né", "muine", "phan thiết", "phan thiet", "thành phố phan thiết", "phường mũi né", "đồi cát mũi né"],
+    "unsplashQuery": "Mui Ne Phan Thiet sand dunes coast Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon"]
+  },
+  {
+    "key": "vung-tau",
+    "displayName": "Vũng Tàu",
+    "aliases": ["vung tau", "vũng tàu", "vungtau", "thành phố vũng tàu", "thanh pho vung tau", "tp vũng tàu", "bà rịa vũng tàu"],
+    "unsplashQuery": "Vung Tau coastal city lighthouse beach Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "phu quoc"]
+  },
+  {
+    "key": "can-tho",
+    "displayName": "Cần Thơ",
+    "aliases": ["can tho", "cần thơ", "cantho", "thành phố cần thơ", "thanh pho can tho", "tp cần thơ", "chợ nổi cái răng", "mekong delta"],
+    "unsplashQuery": "Can Tho Mekong Delta floating market river Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da nang", "da lat", "phu quoc", "ninh binh"]
+  },
+  {
+    "key": "tam-dao",
+    "displayName": "Tam Đảo",
+    "aliases": ["tam dao", "tam đảo", "tamdao", "huyện tam đảo", "thị trấn tam đảo"],
+    "unsplashQuery": "Tam Dao misty mountain town clouds Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  },
+  {
+    "key": "mu-cang-chai",
+    "displayName": "Mù Cang Chải",
+    "aliases": ["mu cang chai", "mù cang chải", "mucangchai", "huyện mù cang chải", "xã mù cang chải"],
+    "unsplashQuery": "Mu Cang Chai golden rice terraces mountains Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  },
+  {
+    "key": "phong-nha",
+    "displayName": "Phong Nha",
+    "aliases": ["phong nha", "phongnha", "phong nha kẻ bàng", "phong nha ke bang", "kẻ bàng", "son doong", "sơn đoòng"],
+    "unsplashQuery": "Phong Nha cave river limestone jungle Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "sapa", "hanoi"]
+  },
+  {
+    "key": "ly-son",
+    "displayName": "Lý Sơn",
+    "aliases": ["ly son", "lý sơn", "lyson", "đảo lý sơn", "dao ly son", "đặc khu lý sơn", "huyện lý sơn"],
+    "unsplashQuery": "Ly Son volcanic island coast turquoise sea Vietnam",
+    "excludeKeywords": ["ha long", "halong", "sapa", "sa pa", "hanoi", "ha noi", "hoi an", "da lat", "ninh binh", "ho chi minh", "saigon"]
+  },
+  {
+    "key": "ta-xua",
+    "displayName": "Tà Xùa",
+    "aliases": ["ta xua", "tà xùa", "taxua", "xã tà xùa", "sống lưng khủng long tà xùa", "bắc yên"],
+    "unsplashQuery": "Ta Xua sea of clouds mountain ridge sunrise Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  },
+  {
+    "key": "bao-loc",
+    "displayName": "Bảo Lộc",
+    "aliases": ["bao loc", "bảo lộc", "baoloc", "thành phố bảo lộc", "thanh pho bao loc", "tp bảo lộc"],
+    "unsplashQuery": "Bao Loc green tea plantation waterfall highlands Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  },
+  {
+    "key": "ha-noi",
+    "displayName": "Hà Nội",
+    "aliases": ["ha noi", "hà nội", "hanoi", "thành phố hà nội", "thanh pho ha noi", "tp hà nội", "thủ đô hà nội"],
+    "unsplashQuery": "Hanoi Hoan Kiem lake old quarter street Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "da lat", "sapa", "ho chi minh", "saigon", "nha trang"]
+  },
+  {
+    "key": "ho-chi-minh",
+    "displayName": "TP. Hồ Chí Minh",
+    "aliases": ["ho chi minh", "hồ chí minh", "tp ho chi minh", "tp. ho chi minh", "tp hcm", "tphcm", "hcm", "thành phố hồ chí minh", "thanh pho ho chi minh", "sài gòn", "sai gon", "saigon"],
+    "unsplashQuery": "Ho Chi Minh City Saigon skyline sunset Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "da lat", "sapa", "hanoi", "ha noi", "ninh binh"]
+  },
+  {
+    "key": "mai-chau",
+    "displayName": "Mai Châu",
+    "aliases": ["mai chau", "mai châu", "maichau", "huyện mai châu", "thung lũng mai châu"],
+    "unsplashQuery": "Mai Chau green valley rice fields mountains Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  },
+  {
+    "key": "buon-ma-thuot",
+    "displayName": "Buôn Ma Thuột",
+    "aliases": ["buon ma thuot", "buôn ma thuột", "buonmathuot", "bmt", "thành phố buôn ma thuột", "đắk lắk", "dak lak"],
+    "unsplashQuery": "Buon Ma Thuot coffee highlands waterfall Central Highlands Vietnam",
+    "excludeKeywords": ["ha long", "halong", "phu quoc", "hoi an", "da nang", "nha trang", "ho chi minh", "saigon", "beach", "ocean"]
+  }
+]

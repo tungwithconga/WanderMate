@@ -76,7 +76,9 @@ public class SuggestService {
                     warnings.add("Chưa lấy được dự báo thời tiết.");
                     return List.of();
                 });
-        if (req.checkOut().isAfter(LocalDate.now(clock).plusDays(15))) {
+        boolean beyondForecast = req.checkOut().isAfter(LocalDate.now(clock).plusDays(15));
+        boolean hasHistorical = weather.stream().anyMatch(w -> WeatherDay.SOURCE_HISTORICAL_AVG.equals(w.dataSource()));
+        if (beyondForecast && !hasHistorical) {
             warnings.add("Thời tiết chỉ dự báo được trong 16 ngày tới; các ngày xa hơn chưa có dự báo.");
         }
         List<GoldenHour> golden = GoldenHourCalculator.forTrip(req.checkIn(), req.checkOut(), d.lat(), d.lon(), weather);

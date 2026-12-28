@@ -5,6 +5,7 @@ import {
   BookmarkPlus,
   Check,
   Clock,
+  ExternalLink,
   Globe,
   Info,
   Map as MapIcon,
@@ -23,6 +24,7 @@ import { useTripCart } from '@/components/TripCart';
 import { CAT_TILE } from '@/components/category';
 import { CATEGORY_TO_ITEM, FACILITY_LABEL, subLabel } from '@/lib/labels';
 import { hm, priceRange, reviewsUrl, safeUrl } from '@/lib/format';
+import { buildStayBookingLinks } from '@/utils/bookingLinks';
 import type { AddItemRequest, FoodNote, GoldenHour, PlaceCard } from '@/types/api';
 
 function Missing() {
@@ -73,6 +75,13 @@ export function toTripItem(card: PlaceCard, note: FoodNote | undefined, people: 
   return { ...base, costBasis: p.category === 'FOOD' || p.category === 'CAFE' ? 'PER_PERSON' : 'PER_GROUP' };
 }
 
+export interface StayBookingContext {
+  destinationName?: string;
+  checkIn?: string;
+  checkOut?: string;
+  guests?: number;
+}
+
 /**
  * Thẻ địa điểm phong cách editorial: tôn trọng dữ liệu OSM (không khung ảnh giả, không sao bịa).
  */
@@ -81,11 +90,13 @@ export function PlaceCardView({
   note,
   golden,
   people,
+  bookingContext,
 }: {
   card: PlaceCard;
   note?: FoodNote;
   golden?: GoldenHour;
   people: number;
+  bookingContext?: StayBookingContext;
 }) {
   const { save, isSaved } = useTripCart();
   const p = card.place;
@@ -95,7 +106,17 @@ export function PlaceCardView({
   const ai = !!note || card.aiGenerated;
   const dish = note?.mustTryDish ?? card.mustTryDish;
   const site = safeUrl(p.website);
-  const booking = safeUrl(card.bookingUrl);
+  const isStay = p.category === 'STAY';
+  const stayLinks = isStay
+    ? buildStayBookingLinks({
+        placeName: p.name,
+        destinationName: bookingContext?.destinationName,
+        checkIn: bookingContext?.checkIn,
+        checkOut: bookingContext?.checkOut,
+        guests: bookingContext?.guests ?? people,
+      })
+    : null;
+  const booking = stayLinks?.booking ?? safeUrl(card.bookingUrl);
   const sub = subLabel(p.subCategory);
 
   const mapLink = (
@@ -216,32 +237,60 @@ export function PlaceCardView({
         )}
       </dl>
 
-      <div className="mt-auto flex flex-wrap gap-2 border-t border-white/10 pt-3.5">
-        <Button
-          size="sm"
-          className="min-h-10 min-w-[8rem] flex-1"
-          variant={saved ? 'soft' : 'accent'}
-          disabled={saved}
-          onClick={() => save(toTripItem(card, note, people))}
-        >
-          {saved ? <Check /> : <BookmarkPlus />} {saved ? 'Đã lưu' : 'Lưu vào chuyến'}
-        </Button>
-        {booking ? (
-          <Button size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
-            <a href={booking} target="_blank" rel="noopener noreferrer">
-              Xem phòng trống
-            </a>
+      <div className="mt-auto grid gap-2 border-t border-white/10 pt-3.5">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            className="min-h-10 min-w-[8rem] flex-1"
+            variant={saved ? 'soft' : 'accent'}
+            disabled={saved}
+            onClick={() => save(toTripItem(card, note, people))}
+          >
+            {saved ? <Check /> : <BookmarkPlus />} {saved ? 'Đã lưu' : 'Lưu vào chuyến'}
           </Button>
-        ) : (
-          mapLink
-        )}
-        {booking && mapLink}
-        {site && (
-          <Button variant="outline" size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
-            <a href={site} target="_blank" rel="noopener noreferrer">
-              <Globe /> Website
+          {booking ? (
+            <Button size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
+              <a
+                href={booking}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Mở Booking.com với ngày nhận/trả phòng và số thành viên đã điền sẵn"
+              >
+                Xem phòng trống <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            </Button>
+          ) : (
+            mapLink
+          )}
+          {booking && mapLink}
+          {site && (
+            <Button variant="outline" size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
+              <a href={site} target="_blank" rel="noopener noreferrer">
+                <Globe /> Website
+              </a>
+            </Button>
+          )}
+        </div>
+        {stayLinks && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <span>Đối chiếu giá:</span>
+            <a
+              href={stayLinks.agoda}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-7 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 font-semibold text-slate-200 transition-colors hover:border-primary/40 hover:bg-white/10 hover:text-white"
+            >
+              Agoda <ExternalLink className="size-3" aria-hidden />
             </a>
-          </Button>
+            <a
+              href={stayLinks.googleHotels}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-7 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 font-semibold text-slate-200 transition-colors hover:border-primary/40 hover:bg-white/10 hover:text-white"
+            >
+              Google Hotels <ExternalLink className="size-3" aria-hidden />
+            </a>
+          </div>
         )}
       </div>
     </Card>

@@ -29,7 +29,8 @@ public final class GoldenHourCalculator {
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             WeatherDay w = byDate.get(d);
             if (w != null && w.sunrise() != null && w.sunset() != null) {
-                out.add(of(d, w.sunrise().toLocalTime(), w.sunset().toLocalTime(), false));
+                boolean estimated = !WeatherDay.SOURCE_FORECAST.equals(w.dataSource());
+                out.add(of(d, w.sunrise().toLocalTime(), w.sunset().toLocalTime(), estimated));
             } else {
                 LocalDate day = d;
                 SunCalculator.compute(d, lat, lon, SunCalculator.guessOffsetMinutes(lon))

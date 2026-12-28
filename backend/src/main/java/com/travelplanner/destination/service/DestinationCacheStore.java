@@ -2,6 +2,7 @@ package com.travelplanner.destination.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.travelplanner.destination.dto.CoverImage;
 import com.travelplanner.destination.dto.DestinationData;
 import com.travelplanner.destination.dto.GeoResult;
 import com.travelplanner.destination.entity.DestinationCacheEntity;
@@ -23,6 +24,7 @@ import java.util.Optional;
 public class DestinationCacheStore {
 
     static final String GEOAPIFY_VERSION = "v2";
+    static final int COVER_VERSION = CoverImage.CURRENT_VERSION;
 
     private final DestinationCacheRepository cacheRepo;
     private final GeocodeAliasRepository aliasRepo;
@@ -61,9 +63,20 @@ public class DestinationCacheStore {
     public void upsert(DestinationData data, Instant now) {
         DestinationCacheEntity row = cacheRepo.findByCacheKey(data.key())
                 .orElseGet(() -> new DestinationCacheEntity(data.key(), data.displayName(), data.lat(), data.lon(), now));
-        JsonNode versions = mapper.valueToTree(Map.of("geoapify", GEOAPIFY_VERSION, "schema", DestinationData.SCHEMA_VERSION));
+        JsonNode versions = mapper.valueToTree(Map.of(
+                "geoapify", GEOAPIFY_VERSION,
+                "schema", DestinationData.SCHEMA_VERSION,
+                "cover", COVER_VERSION));
         row.refresh(data.displayName(), mapper.valueToTree(data), versions, now);
         cacheRepo.save(row);
+    }
+
+    /** Kiểm tra bản ghi cache đã được làm mới ảnh bìa theo phiên bản chuẩn hóa hiện tại chưa. */
+    public static boolean isCoverCurrent(DestinationCacheEntity row) {
+        if (row == null) return false;
+        JsonNode v = row.getSourceVersions();
+        if (v == null) return true;
+        return v.path("cover").asInt(0) >= COVER_VERSION;
     }
 
     /** Đọc payload; trả empty nếu bản ghi thuộc định dạng cũ hoặc hỏng (coi như chưa có cache). */

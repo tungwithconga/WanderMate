@@ -6,6 +6,7 @@ import { PlaceCardView } from '@/components/PlaceCardView';
 import { EmptyState } from '@/components/States';
 import { FOOD_GROUP_LABEL } from '@/lib/labels';
 import { priceRange, safeUrl } from '@/lib/format';
+import { buildStayBookingLinks } from '@/utils/bookingLinks';
 import type { FoodGroup, FoodNote, SuggestResponse } from '@/types/api';
 
 const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5';
@@ -43,13 +44,24 @@ function SectionHead({ title, hint, count }: { title: string; hint?: string; cou
 
 export function StaysTab({ data }: { data: SuggestResponse }) {
   const people = data.request.people;
+  const bookingContext = {
+    destinationName: data.destination.displayName,
+    checkIn: data.request.checkIn,
+    checkOut: data.request.checkOut,
+    guests: people,
+  };
+  const destLinks = buildStayBookingLinks(bookingContext);
   return (
     <div className="grid gap-10">
       <section className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionHead title="Chỗ ở" hint="Giá là khoảng tham khảo theo mức ngân sách bạn chọn, không phải giá thật của từng nơi. Bấm &quot;Xem phòng trống&quot; để xem giá và phòng cho đúng ngày đi." />
+          <SectionHead title="Chỗ ở" hint="Giá là khoảng tham khảo theo mức ngân sách bạn chọn, không phải giá thật của từng nơi. Bấm &quot;Xem phòng trống&quot; để mở trang đặt phòng đã điền sẵn ngày và số người." />
           <div className="flex flex-wrap gap-2">
-            {[['Booking.com', data.links.booking], ['Agoda', data.links.agoda], ['Google Hotels', data.links.googleHotels]].map(([label, url]) =>
+            {[
+              ['Booking.com', destLinks.booking],
+              ['Agoda', destLinks.agoda],
+              ['Google Hotels', destLinks.googleHotels],
+            ].map(([label, url]) =>
               safeUrl(url) ? (
                 <Button key={label} variant="outline" asChild>
                   <a href={url} target="_blank" rel="noopener noreferrer">{label} <ExternalLink /></a>
@@ -59,7 +71,11 @@ export function StaysTab({ data }: { data: SuggestResponse }) {
           </div>
         </div>
         {data.stays.length ? (
-          <div className={grid}>{data.stays.map((c) => <PlaceCardView key={c.place.id} card={c} people={people} />)}</div>
+          <div className={grid}>
+            {data.stays.map((c) => (
+              <PlaceCardView key={c.place.id} card={c} people={people} bookingContext={bookingContext} />
+            ))}
+          </div>
         ) : <EmptyState title="Chưa có dữ liệu chỗ ở cho nơi này" hint="Dùng các nút Booking.com, Agoda ở trên để tìm trực tiếp." />}
       </section>
 
