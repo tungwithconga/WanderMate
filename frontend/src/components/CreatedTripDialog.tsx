@@ -81,7 +81,7 @@ export function CreatedTripDialog({
               </div>
             </div>
 
-            <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+            <p className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               Mã sửa chỉ hiện <strong>một lần duy nhất</strong> và máy chủ không lưu bản gốc. Hãy lưu lại ngay trước khi đóng hộp thoại này!
             </p>

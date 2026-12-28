@@ -31,12 +31,12 @@ function Missing() {
 
 function MetaRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-sm">
-      <dt className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <Icon className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden />
+    <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+      <dt className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-400">
+        <Icon className="size-3.5 shrink-0 text-slate-400" aria-hidden />
         {label}
       </dt>
-      <dd className="min-w-0 text-right text-xs leading-relaxed text-foreground sm:text-sm">{children}</dd>
+      <dd className="min-w-0 break-words text-left text-xs leading-relaxed text-foreground sm:text-right sm:text-sm">{children}</dd>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function PlaceCardView({
   const sub = subLabel(p.subCategory);
 
   const mapLink = (
-    <Button variant="outline" size="sm" className="min-h-10 w-full" asChild>
+    <Button variant="outline" size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
       <a href={reviewsUrl(p.name, p.lat, p.lon)} target="_blank" rel="noopener noreferrer" title="Xem vị trí, ảnh và điểm đánh giá trên Google Maps">
         <MapIcon /> Xem đánh giá
       </a>
@@ -107,18 +107,18 @@ export function PlaceCardView({
   );
 
   return (
-    <Card className="flex h-full flex-col gap-3.5 p-4 sm:p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
+    <Card className="flex h-full w-full min-w-0 flex-col gap-3.5 overflow-hidden p-4 sm:p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
       {/* Header gọn không ảnh giả: icon danh mục pastel góc trái + tiêu đề 2 dòng + khoảng cách */}
-      <div className="flex items-start gap-3">
+      <div className="flex min-w-0 items-start gap-3">
         <span className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl ${cat.tile}`} aria-hidden>
           <Icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-title-md leading-snug text-foreground" title={p.name}>
+          <h3 className="line-clamp-2 break-words text-title-md leading-snug text-foreground" title={p.name}>
             {p.name}
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {sub && <span className="font-medium text-foreground/80">{sub}</span>}
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+            {sub && <span className="font-medium text-slate-200">{sub}</span>}
             {sub && <span aria-hidden>·</span>}
             <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums">
               <Navigation className="size-3 text-primary" aria-hidden /> {p.distanceToCenterKm} km tới trung tâm
@@ -143,7 +143,7 @@ export function PlaceCardView({
         </div>
       )}
 
-      <dl className="grid gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+      <dl className="grid gap-2.5 border-t border-white/10 pt-3">
         {p.category === 'STAY' && (
           <>
             <MetaRow icon={Banknote} label="Giá/đêm">
@@ -185,9 +185,9 @@ export function PlaceCardView({
           <>
             <MetaRow icon={Sunrise} label="Giờ ảnh đẹp">
               {golden ? (
-                <span className="font-medium text-amber-800 tabular-nums dark:text-amber-300">
+                <span className="font-medium text-amber-300 tabular-nums">
                   {hm(golden.morningStart)}–{hm(golden.morningEnd)} · {hm(golden.eveningStart)}–{hm(golden.eveningEnd)}
-                  {golden.estimated && <span className="font-normal text-muted-foreground"> (ước tính)</span>}
+                  {golden.estimated && <span className="font-normal text-slate-400"> (ước tính)</span>}
                 </span>
               ) : (
                 <Missing />
@@ -216,10 +216,10 @@ export function PlaceCardView({
         )}
       </dl>
 
-      <div className="mt-auto grid grid-cols-2 gap-2 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.08]">
+      <div className="mt-auto flex flex-wrap gap-2 border-t border-white/10 pt-3.5">
         <Button
           size="sm"
-          className="min-h-10 w-full"
+          className="min-h-10 min-w-[8rem] flex-1"
           variant={saved ? 'soft' : 'accent'}
           disabled={saved}
           onClick={() => save(toTripItem(card, note, people))}
@@ -227,7 +227,7 @@ export function PlaceCardView({
           {saved ? <Check /> : <BookmarkPlus />} {saved ? 'Đã lưu' : 'Lưu vào chuyến'}
         </Button>
         {booking ? (
-          <Button size="sm" className="min-h-10 w-full" asChild>
+          <Button size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
             <a href={booking} target="_blank" rel="noopener noreferrer">
               Xem phòng trống
             </a>
@@ -235,9 +235,9 @@ export function PlaceCardView({
         ) : (
           mapLink
         )}
-        {booking && <div className={site ? 'grid' : 'col-span-2 grid'}>{mapLink}</div>}
+        {booking && mapLink}
         {site && (
-          <Button variant="outline" size="sm" className={`min-h-10 w-full ${booking ? '' : 'col-span-2'}`} asChild>
+          <Button variant="outline" size="sm" className="min-h-10 min-w-[8rem] flex-1" asChild>
             <a href={site} target="_blank" rel="noopener noreferrer">
               <Globe /> Website
             </a>

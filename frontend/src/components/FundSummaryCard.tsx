@@ -36,10 +36,10 @@ export function FundSummaryCard({
   const fundBarTone = fundNegative ? 'bg-destructive' : fundLow ? 'bg-amber-500' : 'bg-emerald-600';
 
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-3.5 sm:grid-cols-2">
       {hasComparison && (
-        <section className="grid gap-3 rounded-2xl border border-black/[0.07] bg-background p-4 shadow-sm dark:border-white/[0.09]">
-          <div className="flex items-center justify-between gap-2">
+        <section className="grid min-w-0 gap-3 overflow-hidden rounded-2xl border border-white/10 bg-background p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
               <Scale className="size-4 text-primary" aria-hidden /> Dự toán vs. Thực chi
             </p>
@@ -51,21 +51,23 @@ export function FundSummaryCard({
               <Badge variant="outline">Khớp dự toán</Badge>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2.5 text-sm tabular-nums">
-            <div className="rounded-xl border border-black/[0.05] bg-card px-3 py-2.5 dark:border-white/[0.08]">
-              <p className="text-[11px] font-medium text-muted-foreground">Dự toán (đã chốt)</p>
-              <p className="mt-0.5 font-display text-base font-bold">{vnd(estimatedTotal)}</p>
-            </div>
-            <div className="rounded-xl border border-black/[0.05] bg-card px-3 py-2.5 dark:border-white/[0.08]">
-              <p className="text-[11px] font-medium text-muted-foreground">Thực chi</p>
-              <p className={cn('mt-0.5 font-display text-base font-bold', diff > 0 ? 'text-destructive' : 'text-primary')}>
-                {vnd(actualSpent)}
-              </p>
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[240px] grid-cols-2 gap-2.5 text-sm tabular-nums">
+              <div className="rounded-xl border border-white/10 bg-card px-3 py-2.5">
+                <p className="text-[11px] font-medium text-slate-400">Dự toán (đã chốt)</p>
+                <p className="mt-0.5 font-display text-base font-bold">{vnd(estimatedTotal)}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-card px-3 py-2.5">
+                <p className="text-[11px] font-medium text-slate-400">Thực chi</p>
+                <p className={cn('mt-0.5 font-display text-base font-bold', diff > 0 ? 'text-destructive' : 'text-primary')}>
+                  {vnd(actualSpent)}
+                </p>
+              </div>
             </div>
           </div>
           {estimatedTotal > 0 && (
             <div className="grid gap-1">
-              <div className="flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
+              <div className="flex justify-between text-[11px] font-medium text-slate-400 tabular-nums">
                 <span>Tiến độ chi tiêu</span>
                 <span className={cn('font-semibold', diff > 0 && 'text-destructive')}>{spentPct}% dự toán</span>
               </div>
@@ -83,42 +85,44 @@ export function FundSummaryCard({
       {hasFund && fund && (
         <section
           className={cn(
-            'grid gap-3 rounded-2xl border p-4 shadow-sm',
+            'grid min-w-0 gap-3 overflow-hidden rounded-2xl border p-4 shadow-sm',
             fundNegative
-              ? 'border-destructive/40 bg-destructive/5'
+              ? 'border-destructive/40 bg-destructive/10'
               : fundLow
-                ? 'border-amber-300/80 bg-amber-50/55 dark:border-amber-800 dark:bg-amber-950/35'
-                : 'border-black/[0.07] bg-background dark:border-white/[0.09]',
+                ? 'border-amber-400/25 bg-amber-500/10'
+                : 'border-white/10 bg-background',
           )}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
               <PiggyBank className="size-4 text-primary" aria-hidden /> Quỹ chung nhóm
             </p>
             {fundNegative && <Badge variant="warn">Quỹ âm</Badge>}
             {fundLow && <Badge variant="warn">Quỹ thấp</Badge>}
           </div>
-          <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
-            <div className="rounded-xl border border-black/[0.05] bg-card px-2.5 py-2 dark:border-white/[0.08]">
-              <p className="text-[11px] text-muted-foreground">Đã thu</p>
-              <p className="mt-0.5 font-display text-sm font-bold">{vnd(fund.collected)}</p>
-            </div>
-            <div className="rounded-xl border border-black/[0.05] bg-card px-2.5 py-2 dark:border-white/[0.08]">
-              <p className="text-[11px] text-muted-foreground">Đã chi</p>
-              <p className="mt-0.5 font-display text-sm font-bold">{vnd(fund.spent)}</p>
-            </div>
-            <div className="rounded-xl border border-black/[0.05] bg-card px-2.5 py-2 dark:border-white/[0.08]">
-              <p className="text-[11px] text-muted-foreground">Còn lại</p>
-              <p className={cn('mt-0.5 font-display text-sm font-bold', fundNegative ? 'text-destructive' : 'text-emerald-700 dark:text-emerald-400')}>
-                {fund.balance < 0 ? `−${vnd(-fund.balance)}` : vnd(fund.balance)}
-              </p>
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[260px] grid-cols-3 gap-2 text-xs tabular-nums">
+              <div className="rounded-xl border border-white/10 bg-card px-2.5 py-2">
+                <p className="text-[11px] text-slate-400">Đã thu</p>
+                <p className="mt-0.5 font-display text-sm font-bold">{vnd(fund.collected)}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-card px-2.5 py-2">
+                <p className="text-[11px] text-slate-400">Đã chi</p>
+                <p className="mt-0.5 font-display text-sm font-bold">{vnd(fund.spent)}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-card px-2.5 py-2">
+                <p className="text-[11px] text-slate-400">Còn lại</p>
+                <p className={cn('mt-0.5 font-display text-sm font-bold', fundNegative ? 'text-destructive' : 'text-emerald-300')}>
+                  {fund.balance < 0 ? `−${vnd(-fund.balance)}` : vnd(fund.balance)}
+                </p>
+              </div>
             </div>
           </div>
           {fund.collected > 0 && (
             <div className="grid gap-1">
-              <div className="flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
+              <div className="flex justify-between text-[11px] font-medium text-slate-400 tabular-nums">
                 <span>Số dư quỹ hiện tại</span>
-                <span className={cn('font-semibold', fundNegative ? 'text-destructive' : fundLow ? 'text-amber-700 dark:text-amber-300' : 'text-primary')}>
+                <span className={cn('font-semibold', fundNegative ? 'text-destructive' : fundLow ? 'text-amber-300' : 'text-primary')}>
                   {fundNegative ? '0% (âm quỹ)' : `${fundRemainPct}% quỹ`}
                 </span>
               </div>
@@ -131,7 +135,7 @@ export function FundSummaryCard({
             </div>
           )}
           {(fundNegative || fundLow) && (
-            <p className="flex items-center gap-1.5 text-xs text-amber-900 dark:text-amber-200">
+            <p className="flex items-center gap-1.5 text-xs text-amber-200">
               <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
               {fundNegative
                 ? 'Quỹ chung đang âm — thủ quỹ đang ứng thêm, sẽ tự bù trừ khi quyết toán.'

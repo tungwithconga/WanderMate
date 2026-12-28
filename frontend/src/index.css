@@ -2,62 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hệ thống màu "Modern Travel Editorial". Định dạng HSL cho shadcn/ui. */
+/* Hệ thống màu "Modern Travel Editorial" (Dark Theme nhất quán, color-scheme: dark). */
 @layer base {
   :root {
-    --background: 45 29% 97%;      /* #FAF9F6 trắng ấm */
-    --foreground: 168 15% 10%;     /* #161E1C mực than trầm */
-    --card: 0 0% 100%;             /* #FFFFFF */
-    --card-foreground: 168 15% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 168 15% 10%;
-    --primary: 161 94% 24%;        /* emerald-700 #047857 */
-    --primary-hover: 163 88% 20%;  /* emerald-800 #065F46 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 152 76% 95%;      /* emerald-50 #ECFDF5 */
-    --secondary-foreground: 163 88% 20%;
-    --accent: 21 90% 48%;          /* cam san hô/hổ phách #EA580C */
+    color-scheme: dark;
+    --background: 165 24% 6%;      /* #0b1210 nền tối sâu */
+    --foreground: 45 20% 96%;      /* chữ trắng ấm rõ nét */
+    --card: 166 18% 10%;           /* #151f1c bề mặt thẻ tối */
+    --card-foreground: 45 20% 96%;
+    --popover: 166 18% 10%;
+    --popover-foreground: 45 20% 96%;
+    --primary: 158 64% 48%;        /* emerald-400/500 sáng rõ trên nền tối */
+    --primary-hover: 160 72% 40%;
+    --primary-foreground: 166 76% 8%;
+    --secondary: 164 48% 15%;      /* emerald-950 tint */
+    --secondary-foreground: 156 72% 72%;
+    --accent: 24 94% 53%;          /* cam san hô/hổ phách */
     --accent-foreground: 0 0% 100%;
-    --accent-soft: 42 100% 95%;    /* amber-50 #FFFBEB */
-    --accent-soft-foreground: 23 83% 31%; /* amber-800 #92400E */
-    --muted: 40 16% 94%;           /* #F2F0EC xám ấm nhẹ */
-    --muted-foreground: 162 8% 36%;/* #55615E tương phản WCAG AA */
-    --destructive: 0 72% 48%;
+    --accent-soft: 32 60% 16%;
+    --accent-soft-foreground: 43 96% 78%;
+    --muted: 166 14% 15%;
+    --muted-foreground: 215 16% 68%; /* slate-400 tương phản rõ */
+    --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 9% 88%;          /* viền mảnh mềm */
-    --input: 150 10% 84%;
-    --ring: 161 94% 24%;
+    --border: 165 14% 20%;
+    --input: 165 14% 22%;
+    --ring: 158 64% 48%;
     --radius: 1rem;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-      --background: 168 16% 7%;    /* #0F1513 */
-      --foreground: 45 20% 96%;
-      --card: 168 14% 11%;         /* #18201E */
-      --card-foreground: 45 20% 96%;
-      --popover: 168 14% 11%;
-      --popover-foreground: 45 20% 96%;
-      --primary: 158 64% 52%;      /* emerald-400 #34D399 */
-      --primary-hover: 160 84% 39%;
-      --primary-foreground: 166 76% 9%;
-      --secondary: 164 55% 15%;    /* emerald-950 tint */
-      --secondary-foreground: 156 72% 70%;
-      --accent: 27 96% 61%;        /* orange-400 #FB923C */
-      --accent-foreground: 168 16% 7%;
-      --accent-soft: 28 60% 16%;
-      --accent-soft-foreground: 43 96% 78%;
-      --muted: 168 12% 16%;
-      --muted-foreground: 160 9% 65%;
-      --border: 166 12% 22%;
-      --input: 166 12% 24%;
-      --ring: 158 64% 52%;
-    }
   }
   * {
     @apply border-border;
   }
+  html,
+  body {
+    @apply max-w-full overflow-x-hidden;
+  }
   body {
     @apply bg-background font-sans text-foreground antialiased selection:bg-secondary selection:text-secondary-foreground;
+  }
+  input[type='date'] {
+    color-scheme: dark;
   }
   h1, h2, h3 {
     @apply font-display tracking-tight;
@@ -68,8 +52,8 @@
 @layer utilities {
   .editorial-hero {
     background-image:
-      radial-gradient(60rem 28rem at 8% -10%, hsl(152 76% 91% / 0.85), transparent 60%),
-      radial-gradient(46rem 24rem at 92% 4%, hsl(38 96% 90% / 0.7), transparent 58%);
+      radial-gradient(56rem 24rem at 8% -10%, hsl(161 75% 18% / 0.42), transparent 60%),
+      radial-gradient(44rem 22rem at 92% 4%, hsl(28 70% 18% / 0.28), transparent 58%);
   }
   .shimmer-surface {
     background-image: linear-gradient(
@@ -82,14 +66,6 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .editorial-hero {
-    background-image:
-      radial-gradient(56rem 26rem at 8% -10%, hsl(161 75% 18% / 0.4), transparent 60%),
-      radial-gradient(44rem 24rem at 92% 4%, hsl(28 70% 18% / 0.3), transparent 58%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
@@ -99,7 +75,7 @@
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  body { background: white; color: black; }
 }
 
 .leaflet-container { font: inherit; }

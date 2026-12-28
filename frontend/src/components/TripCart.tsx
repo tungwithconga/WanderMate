@@ -255,7 +255,7 @@ function TripPicker({
         <fieldset className="grid gap-2">
           <legend className="sr-only">Chọn chuyến đi</legend>
           {trips.map((t) => (
-            <label key={t.token} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-black/[0.08] p-4 transition-all duration-200 hover:bg-muted/60 has-[:checked]:border-primary has-[:checked]:bg-secondary/70 has-[:checked]:ring-1 has-[:checked]:ring-primary dark:border-white/[0.1]">
+            <label key={t.token} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-white/10 p-4 transition-all duration-200 hover:bg-muted/60 has-[:checked]:border-primary has-[:checked]:bg-secondary/70 has-[:checked]:ring-1 has-[:checked]:ring-primary">
               <input type="radio" name="trip" checked={chosen === t.token} onChange={() => setChosen(t.token)} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
               <span className="grid flex-1 gap-1">
                 <span className="text-title-md">{t.name}</span>
@@ -268,7 +268,7 @@ function TripPicker({
               </span>
             </label>
           ))}
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-black/[0.08] p-4 transition-all duration-200 hover:bg-muted/60 has-[:checked]:border-primary has-[:checked]:bg-secondary/70 has-[:checked]:ring-1 has-[:checked]:ring-primary dark:border-white/[0.1]">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-white/10 p-4 transition-all duration-200 hover:bg-muted/60 has-[:checked]:border-primary has-[:checked]:bg-secondary/70 has-[:checked]:ring-1 has-[:checked]:ring-primary">
             <input type="radio" name="trip" checked={chosen === 'new'} onChange={() => setChosen('new')} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
             <span className="flex items-center gap-2 text-title-md"><PlusCircle className="size-5 text-primary" /> Tạo chuyến mới{destination ? ` đi ${destination.displayName}` : ''}</span>
           </label>
@@ -426,9 +426,9 @@ export function CostSummaryBlock({ trip, title }: { trip: TripView; title?: bool
           </span>
         </div>
       )}
-      <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-emerald-50/90 via-secondary/60 to-card p-4 sm:p-5 dark:from-emerald-950/50 dark:via-secondary/40 dark:to-card">
-        <p className="text-xs font-semibold text-secondary-foreground">Tổng chi phí dự kiến (đã chốt & đã đi)</p>
-        <p className="mt-1 font-display text-[1.75rem] font-bold leading-9 text-foreground tabular-nums">{vnd(c.total)}</p>
+      <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/60 via-secondary/50 to-card p-4 sm:p-5">
+        <p className="text-xs font-semibold text-emerald-200">Tổng chi phí dự kiến (đã chốt & đã đi)</p>
+        <p className="mt-1 font-display text-[1.75rem] font-bold leading-9 text-white tabular-nums">{vnd(c.total)}</p>
         <p className="mt-1 text-sm font-semibold text-primary tabular-nums">{vnd(c.perPerson)} / người ({c.people} người)</p>
       </div>
       {(optionCount > 0 || skippedCount > 0) && (
@@ -472,16 +472,16 @@ export function CartButton() {
   return (
     <Button
       size="lg"
-      className="no-print fixed bottom-4 right-4 z-30 h-auto min-h-14 rounded-full border border-white/15 bg-primary px-5 py-2.5 shadow-lg hover:bg-primary-hover"
+      className="no-print fixed bottom-3 right-3 z-30 h-auto min-h-12 max-w-[calc(100vw-24px)] truncate rounded-full border border-white/15 bg-primary px-4 py-2 shadow-lg hover:bg-primary-hover sm:bottom-4 sm:right-4 sm:min-h-14 sm:px-5 sm:py-2.5"
       onClick={openDrawer}
     >
-      <Wallet className="!size-5" />
-      <span className="grid text-left leading-tight">
-        <span className="text-sm font-bold">
+      <Wallet className="!size-5 shrink-0" />
+      <span className="grid min-w-0 text-left leading-tight">
+        <span className="truncate text-sm font-bold">
           {trip ? `${vnd(trip.cost.total)}` : 'Chi phí chuyến đi'}
         </span>
         {trip && (
-          <span className="text-[11px] font-medium tabular-nums opacity-90">
+          <span className="truncate text-[11px] font-medium tabular-nums opacity-90">
             {trip.items.length} mục · ≈ {vnd(trip.cost.perPerson)}/người
           </span>
         )}

@@ -50,10 +50,10 @@ async function copy(text: string, what: string) {
 
 const SLOT_ICON = { MORNING: Sunrise, NOON: Sun, AFTERNOON: Sunset, EVENING: Moon } as const;
 const SLOT_DOT = {
-  MORNING: 'bg-amber-50 text-amber-700 ring-amber-500/25 dark:bg-amber-950/70 dark:text-amber-300',
-  NOON: 'bg-orange-50 text-orange-700 ring-orange-500/25 dark:bg-orange-950/70 dark:text-orange-300',
-  AFTERNOON: 'bg-rose-50 text-rose-700 ring-rose-500/25 dark:bg-rose-950/70 dark:text-rose-300',
-  EVENING: 'bg-indigo-50 text-indigo-700 ring-indigo-500/25 dark:bg-indigo-950/70 dark:text-indigo-300',
+  MORNING: 'bg-amber-500/15 text-amber-300 ring-amber-400/25',
+  NOON: 'bg-orange-500/15 text-orange-300 ring-orange-400/25',
+  AFTERNOON: 'bg-rose-500/15 text-rose-300 ring-rose-400/25',
+  EVENING: 'bg-indigo-500/15 text-indigo-300 ring-indigo-400/25',
 } as const;
 
 export default function TripPage() {
@@ -164,7 +164,7 @@ export default function TripPage() {
   return (
     <>
       <AppHeader />
-      <main className="container grid gap-5 py-6 pb-16 md:py-8">
+      <main className="container grid w-full min-w-0 gap-5 py-5 pb-24 md:py-7">
         {isOffline && (
           <OfflineBanner
             online={wake.online}
@@ -244,7 +244,7 @@ export default function TripPage() {
         {/* Thanh chuyển ngày sticky tiện bấm bằng ngón cái trên mobile */}
         <nav
           aria-label="Chuyển nhanh theo ngày"
-          className="no-print sticky top-[4.25rem] z-30 -mx-1 flex snap-x gap-1.5 overflow-x-auto rounded-2xl border border-black/[0.07] bg-white/85 p-1.5 shadow-sm backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white/[0.1] dark:bg-card/85"
+          className="no-print sticky top-[3.75rem] z-30 flex w-full flex-nowrap snap-x gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#0b1210]/85 p-1.5 shadow-sm backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:top-[4.25rem]"
         >
           {days.map((d) => {
             const count = trip.items.filter((i) => i.dayIndex === d).length;
@@ -293,8 +293,8 @@ export default function TripPage() {
           }, 0);
           const routeUrl = dayRouteUrl(dayItems);
           return (
-          <Card key={d} id={`day-${d}`} className="scroll-mt-32 p-4 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
+          <Card key={d} id={`day-${d}`} className="w-full min-w-0 scroll-mt-32 overflow-hidden p-4 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
                 <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-sm tabular-nums">N{d}</span>
                 <div>
@@ -325,7 +325,7 @@ export default function TripPage() {
             ) : (
             <div className="relative mt-5">
               {/* Đường kẻ timeline dọc nối 4 buổi */}
-              <div aria-hidden className="absolute bottom-6 left-[0.9375rem] top-4 w-0.5 bg-black/[0.07] dark:bg-white/[0.1]" />
+              <div aria-hidden className="absolute bottom-6 left-[0.9375rem] top-4 w-0.5 bg-white/10" />
               <div className="grid gap-5">
                 {SLOTS.map((s) => {
                   const items = trip.items.filter((i) => i.dayIndex === d && i.slot === s);
@@ -462,7 +462,7 @@ function EditCodeBox({ token, onOk }: { token: string; onOk: (c: string) => void
   const [v, setV] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <form className="no-print flex flex-col gap-4 rounded-2xl border border-emerald-200/80 bg-secondary/75 p-4 md:flex-row md:items-center md:justify-between md:p-5 dark:border-emerald-900 dark:bg-emerald-950/40"
+    <form className="no-print flex flex-col gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-950/45 p-4 md:flex-row md:items-center md:justify-between md:p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);

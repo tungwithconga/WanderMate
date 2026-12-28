@@ -55,7 +55,7 @@ export function GroupPanel({
   }, [expenseDraft]);
 
   return (
-    <Card id="group-panel" className="no-print scroll-mt-24 p-5 md:p-6">
+    <Card id="group-panel" className="no-print w-full min-w-0 scroll-mt-24 overflow-hidden p-4 sm:p-6">
       <h2 className="flex items-center gap-2 text-headline-md"><Users className="size-5 text-primary" /> Cả nhóm cùng lo</h2>
       <Tabs value={tab} onValueChange={setTab} className="mt-4">
         <TabsList>
@@ -295,12 +295,13 @@ function MoneyTab({
       )}
 
       {g.expenses.length > 0 && (
-        <section className="grid gap-2">
-          <div className="flex items-baseline justify-between gap-2">
+        <section className="grid min-w-0 gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-title-md">Lịch sử thu chi ({g.expenses.length})</p>
             <p className="text-sm font-semibold tabular-nums">Tổng thực chi {vnd(g.totalSpent)}</p>
           </div>
-          <ul className="grid divide-y rounded-2xl border">
+          <div className="overflow-x-auto">
+            <ul className="grid min-w-[260px] divide-y divide-white/10 rounded-2xl border border-white/10">
             {g.expenses.map((e) => {
               const et = e.expenseType ?? 'EXPENSE';
               return (
@@ -324,51 +325,56 @@ function MoneyTab({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </div>
         </section>
       )}
 
       {g.expenses.length > 0 && (
-        <section className="grid gap-3 sm:grid-cols-2">
-          <div className="grid content-start gap-2">
+        <section className="grid min-w-0 gap-3 sm:grid-cols-2">
+          <div className="grid min-w-0 content-start gap-2">
             <p className="text-title-md">Mỗi người</p>
-            <ul className="grid divide-y rounded-2xl border text-sm">
-              {g.balances.map((b) => (
-                <li key={b.name} className="flex justify-between gap-2 px-4 py-2.5">
-                  <span>
-                    {b.name}{' '}
-                    <span className="text-xs text-muted-foreground">
-                      {b.paid >= 0 ? `đã chi ${vnd(b.paid)}` : `đang giữ quỹ ${vnd(-b.paid)}`}
+            <div className="overflow-x-auto">
+              <ul className="grid min-w-[240px] divide-y divide-white/10 rounded-2xl border border-white/10 text-sm">
+                {g.balances.map((b) => (
+                  <li key={b.name} className="flex justify-between gap-2 px-4 py-2.5">
+                    <span>
+                      {b.name}{' '}
+                      <span className="text-xs text-slate-400">
+                        {b.paid >= 0 ? `đã chi ${vnd(b.paid)}` : `đang giữ quỹ ${vnd(-b.paid)}`}
+                      </span>
                     </span>
-                  </span>
-                  <span className={cn('font-semibold tabular-nums', b.net > 0 ? 'text-emerald-600 dark:text-emerald-400' : b.net < 0 ? 'text-destructive' : 'text-muted-foreground')}>
-                    {b.net > 0 ? `+${vnd(b.net)}` : b.net < 0 ? `−${vnd(-b.net)}` : 'Hòa'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid content-start gap-2">
-            <p className="text-title-md">Cần chuyển</p>
-            {g.transfers.length ? (
-              <ul className="grid gap-2.5">
-                {g.transfers.map((t, i) => (
-                  <li key={i} className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-primary/15 bg-secondary/75 px-4 py-3 text-sm shadow-sm">
-                    <span className="flex items-center gap-1.5 font-semibold text-foreground">
-                      <span>{t.from}</span>
-                      <ArrowRight className="size-4 text-primary" aria-label="chuyển cho" />
-                      <span>{t.to}</span>
+                    <span className={cn('font-semibold tabular-nums', b.net > 0 ? 'text-emerald-400' : b.net < 0 ? 'text-destructive' : 'text-slate-400')}>
+                      {b.net > 0 ? `+${vnd(b.net)}` : b.net < 0 ? `−${vnd(-b.net)}` : 'Hòa'}
                     </span>
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-display text-base font-bold text-primary tabular-nums">{vnd(t.amount)}</span>
-                      <Button type="button" size="sm" variant="accent" className="min-h-9 px-3 text-xs" onClick={() => setQrTransfer(t)}>
-                        <QrCode className="size-3.5" /> VietQR
-                      </Button>
-                    </div>
                   </li>
                 ))}
               </ul>
-            ) : <p className="rounded-2xl border border-black/[0.07] bg-background px-4 py-3 text-sm text-muted-foreground dark:border-white/[0.09]">Mọi người đã hòa, không ai nợ ai.</p>}
+            </div>
+          </div>
+          <div className="grid min-w-0 content-start gap-2">
+            <p className="text-title-md">Cần chuyển</p>
+            {g.transfers.length ? (
+              <div className="overflow-x-auto">
+                <ul className="grid min-w-[240px] gap-2.5">
+                  {g.transfers.map((t, i) => (
+                    <li key={i} className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-950/45 px-4 py-3 text-sm shadow-sm">
+                      <span className="flex items-center gap-1.5 font-semibold text-white">
+                        <span>{t.from}</span>
+                        <ArrowRight className="size-4 text-primary" aria-label="chuyển cho" />
+                        <span>{t.to}</span>
+                      </span>
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-display text-base font-bold text-primary tabular-nums">{vnd(t.amount)}</span>
+                        <Button type="button" size="sm" variant="accent" className="min-h-9 px-3 text-xs" onClick={() => setQrTransfer(t)}>
+                          <QrCode className="size-3.5" /> VietQR
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : <p className="rounded-2xl border border-white/10 bg-background px-4 py-3 text-sm text-slate-400">Mọi người đã hòa, không ai nợ ai.</p>}
             <p className="text-xs text-muted-foreground">Đã bù trừ quỹ chung và khoản ứng cá nhân. Số lần chuyển đã được rút gọn.</p>
           </div>
         </section>
@@ -422,7 +428,7 @@ function PackTab({ g, canEdit, act, token, code }: { g: GroupView; canEdit: bool
           </div>
           <div className="flex flex-wrap gap-2">
             {ideas.map((t) => (
-              <button key={t} type="button" onClick={() => add(t)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-black/[0.08] bg-card px-3.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:border-primary/40 hover:bg-muted active:scale-[0.97] dark:border-white/[0.1]">
+              <button key={t} type="button" onClick={() => add(t)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-white/15 bg-card px-3.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:border-primary/40 hover:bg-muted active:scale-[0.97]">
                 <Plus className="size-3.5 text-primary" /> {t}
               </button>
             ))}
@@ -431,7 +437,7 @@ function PackTab({ g, canEdit, act, token, code }: { g: GroupView; canEdit: bool
       )}
 
       {g.checklist.length ? (
-        <ul className="grid divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.07] bg-background dark:divide-white/[0.08] dark:border-white/[0.09]">
+        <ul className="grid divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-background">
           {g.checklist.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2.5 px-4 py-2 transition-colors hover:bg-muted/40">
               <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3">
@@ -440,7 +446,7 @@ function PackTab({ g, canEdit, act, token, code }: { g: GroupView; canEdit: bool
                 <span className={cn('text-sm font-medium', c.done && 'text-muted-foreground line-through')}>{c.text}</span>
               </label>
               {canEdit ? (
-                <select aria-label={`Ai lo ${c.text}`} className="min-h-9 rounded-full border border-black/[0.09] bg-card px-3 text-xs font-semibold dark:border-white/[0.12]" value={c.assignee ?? ''}
+                <select aria-label={`Ai lo ${c.text}`} className="min-h-9 rounded-full border border-white/15 bg-card px-3 text-xs font-semibold" value={c.assignee ?? ''}
                   onChange={(e) => act.mutate((t, k) => api.updateChecklist(t, k, c.id, { assignee: e.target.value }))}>
                   <option value="">Chưa giao</option>
                   {names.map((n) => <option key={n} value={n}>{n}</option>)}
@@ -501,7 +507,7 @@ function TikTokTab({ trip, canEdit, onAddItem }: { trip: TripView; canEdit: bool
               <p className="line-clamp-4 text-muted-foreground">{res.caption || 'Video không có mô tả.'}</p>
             </div>
           </div>
-          {res.warning && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">{res.warning}</p>}
+          {res.warning && <p className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">{res.warning}</p>}
 
           {res.candidates.length > 0 && (
             <ul className="grid gap-2">
@@ -514,7 +520,7 @@ function TikTokTab({ trip, canEdit, onAddItem }: { trip: TripView; canEdit: bool
                   <li key={c.name} className="flex flex-wrap items-center gap-3 rounded-2xl border p-3">
                     {look && Icon
                       ? <span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${look.tile}`} aria-hidden><Icon className="size-5" /></span>
-                      : <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800" aria-hidden><Video className="size-5" /></span>}
+                      : <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-slate-300" aria-hidden><Video className="size-5" /></span>}
                     <div className="min-w-0 flex-1 basis-40">
                       <p className="text-title-md">{p?.name ?? c.name}</p>
                       <p className="text-xs text-muted-foreground">{p ? `Có trong dữ liệu bản đồ · ${p.distanceToCenterKm} km tới trung tâm` : 'Chưa tìm thấy trong dữ liệu, sẽ lưu thành mục tự nhập'}</p>

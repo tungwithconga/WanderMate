@@ -25,10 +25,10 @@ export function OfflineBanner({
     <div
       role="status"
       aria-live="polite"
-      className="no-print flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-amber-300/70 bg-amber-50/90 px-4 py-2.5 text-xs font-medium text-amber-950 shadow-sm backdrop-blur-sm sm:text-sm dark:border-amber-800/80 dark:bg-amber-950/70 dark:text-amber-100"
+      className="no-print flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-200 shadow-sm backdrop-blur-sm sm:text-sm"
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200" aria-hidden>
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-300" aria-hidden>
           {!online || failed ? (
             <WifiOff className="size-3.5" />
           ) : (

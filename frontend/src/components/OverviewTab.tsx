@@ -47,27 +47,27 @@ export function OverviewTab({
 }) {
   const { applyItinerary } = useTripCart();
   const counts = [
-    ['Chỗ ở', data.stays.length, BedDouble, 'bg-indigo-50/90 text-indigo-700 ring-1 ring-inset ring-indigo-600/10 dark:bg-indigo-950/60 dark:text-indigo-300'],
-    ['Quán ăn & cafe', Object.values(data.foods).reduce((n, l) => n + (l?.length ?? 0), 0), Coffee, 'bg-orange-50/90 text-orange-700 ring-1 ring-inset ring-orange-600/10 dark:bg-orange-950/60 dark:text-orange-300'],
-    ['Điểm check-in', data.spots.length, Camera, 'bg-emerald-50/90 text-emerald-700 ring-1 ring-inset ring-emerald-700/10 dark:bg-emerald-950/60 dark:text-emerald-300'],
-    ['Dịch vụ', data.services.length + data.serviceTips.length, Car, 'bg-teal-50/90 text-teal-700 ring-1 ring-inset ring-teal-700/10 dark:bg-teal-950/60 dark:text-teal-300'],
+    ['Chỗ ở', data.stays.length, BedDouble, 'bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-400/25'],
+    ['Quán ăn & cafe', Object.values(data.foods).reduce((n, l) => n + (l?.length ?? 0), 0), Coffee, 'bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-400/25'],
+    ['Điểm check-in', data.spots.length, Camera, 'bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/25'],
+    ['Dịch vụ', data.services.length + data.serviceTips.length, Car, 'bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-400/25'],
   ] as const;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {counts.map(([label, n, Icon, tone]) => (
-          <Card key={label} className="flex items-center gap-3 p-4">
-            <span className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`} aria-hidden><Icon className="size-5" /></span>
+          <Card key={label} className="flex min-w-0 items-center gap-3 p-3.5 sm:p-4">
+            <span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-11 ${tone}`} aria-hidden><Icon className="size-5" /></span>
             <div className="min-w-0">
-              <p className="font-display text-headline-lg tabular-nums">{n}</p>
-              <p className="truncate text-xs text-muted-foreground">{label}</p>
+              <p className="font-display text-headline-md tabular-nums sm:text-headline-lg">{n}</p>
+              <p className="truncate text-xs text-slate-400">{label}</p>
             </div>
           </Card>
         ))}
       </div>
 
-      <section className="grid gap-5 rounded-2xl border border-black/[0.07] bg-card p-5 shadow-sm md:p-7 dark:border-white/[0.09]">
+      <section className="grid min-w-0 gap-5 overflow-hidden rounded-2xl border border-white/10 bg-card p-4 shadow-sm sm:p-6 md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -111,10 +111,10 @@ export function OverviewTab({
 }
 
 const TIMELINE_SLOT = {
-  MORNING: { Icon: Sunrise, dot: 'bg-amber-50 text-amber-700 ring-amber-500/25 dark:bg-amber-950/70 dark:text-amber-300' },
-  NOON: { Icon: Sun, dot: 'bg-orange-50 text-orange-700 ring-orange-500/25 dark:bg-orange-950/70 dark:text-orange-300' },
-  AFTERNOON: { Icon: Sunset, dot: 'bg-rose-50 text-rose-700 ring-rose-500/25 dark:bg-rose-950/70 dark:text-rose-300' },
-  EVENING: { Icon: Moon, dot: 'bg-indigo-50 text-indigo-700 ring-indigo-500/25 dark:bg-indigo-950/70 dark:text-indigo-300' },
+  MORNING: { Icon: Sunrise, dot: 'bg-amber-500/15 text-amber-300 ring-amber-400/25' },
+  NOON: { Icon: Sun, dot: 'bg-orange-500/15 text-orange-300 ring-orange-400/25' },
+  AFTERNOON: { Icon: Sunset, dot: 'bg-rose-500/15 text-rose-300 ring-rose-400/25' },
+  EVENING: { Icon: Moon, dot: 'bg-indigo-500/15 text-indigo-300 ring-indigo-400/25' },
 } as const;
 
 function ItineraryView({ r }: { r: ItineraryResponse }) {
@@ -137,21 +137,21 @@ function ItineraryView({ r }: { r: ItineraryResponse }) {
             <p className="text-sm font-semibold tabular-nums">≈ {vnd(r.costSummary.perPerson)} /người</p>
           </div>
         </div>
-        <ul className="mt-4 grid gap-2.5 border-t border-black/[0.06] pt-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-white/[0.08]">
+        <ul className="mt-4 grid gap-2.5 border-t border-white/10 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           {r.costSummary.lines.map((l) => (
-            <li key={l.key} className="rounded-xl border border-black/[0.06] bg-card p-3 shadow-sm dark:border-white/[0.08]" title={l.note}>
-              <p className="text-xs text-muted-foreground">{l.label}</p>
+            <li key={l.key} className="rounded-xl border border-white/10 bg-card p-3 shadow-sm" title={l.note}>
+              <p className="text-xs text-slate-400">{l.label}</p>
               <p className="mt-0.5 text-title-md tabular-nums">{vnd(l.amount)}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">Tính cho {r.costSummary.people} người theo mức ngân sách đã chọn.</p>
+        <p className="mt-3 text-xs text-slate-400">Tính cho {r.costSummary.people} người theo mức ngân sách đã chọn.</p>
       </div>
 
       <ol className="grid gap-4">
         {it.days.map((d) => (
-          <li key={d.dayIndex} className="overflow-hidden rounded-2xl border border-black/[0.07] bg-card shadow-sm dark:border-white/[0.09]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] bg-muted/45 px-4 py-3.5 sm:px-5 dark:border-white/[0.08]">
+          <li key={d.dayIndex} className="overflow-hidden rounded-2xl border border-white/10 bg-card shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-muted/45 px-4 py-3.5 sm:px-5">
               <div className="flex items-center gap-3">
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground tabular-nums">
                   N{d.dayIndex}
@@ -169,7 +169,7 @@ function ItineraryView({ r }: { r: ItineraryResponse }) {
 
             {/* Timeline dọc 4 buổi */}
             <div className="relative p-4 sm:p-5">
-              <div aria-hidden className="absolute bottom-7 left-[1.875rem] top-7 w-0.5 bg-black/[0.07] sm:left-[2.125rem] dark:bg-white/[0.1]" />
+              <div aria-hidden className="absolute bottom-7 left-[1.875rem] top-7 w-0.5 bg-white/10 sm:left-[2.125rem]" />
               <div className="grid gap-5">
                 {SLOTS.map((slot) => {
                   const items = d.slots.find((s) => s.slot === slot)?.items ?? [];
@@ -239,11 +239,11 @@ function ItineraryView({ r }: { r: ItineraryResponse }) {
       </ol>
 
       {it.tips.length > 0 && (
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950/45 dark:text-amber-100">
-          <p className="flex items-center gap-2 text-title-md">
-            <Lightbulb className="size-4 text-amber-600 dark:text-amber-400" /> Lưu ý cho chuyến đi
+        <div className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-4 text-amber-200">
+          <p className="flex items-center gap-2 text-title-md text-amber-200">
+            <Lightbulb className="size-4 text-amber-300" /> Lưu ý cho chuyến đi
           </p>
-          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed">
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-amber-100/90">
             {it.tips.map((t) => (
               <li key={t}>{t}</li>
             ))}

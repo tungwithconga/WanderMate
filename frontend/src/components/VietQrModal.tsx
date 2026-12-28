@@ -162,7 +162,7 @@ export function VietQrModal({
             Nhớ ngân hàng & STK của {transfer.to} trên thiết bị này (localStorage)
           </label>
 
-          <p className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 p-2.5 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-100">
+          <p className="flex items-start gap-2 rounded-xl border border-sky-400/25 bg-sky-500/10 p-2.5 text-xs text-sky-200">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             Thông tin STK chỉ lưu trên máy đang thao tác, không lưu lên máy chủ và không lộ ra link chia sẻ công khai <code className="font-mono">/s/…</code>.
           </p>
@@ -178,7 +178,7 @@ export function VietQrModal({
               <p className="text-xs text-slate-600">Quét bằng ứng dụng ngân hàng để điền sẵn STK và số tiền</p>
             </div>
           ) : cleanStk.length >= 6 ? (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+            <div className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-200">
               {!online ? <WifiOff className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
               <span>
                 {!online

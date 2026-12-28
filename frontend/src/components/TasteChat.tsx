@@ -15,20 +15,20 @@ import type { TasteProfile, TasteQuestion, TasteTurn } from '@/types/api';
 /** Thẻ tóm tắt gu đã lưu. */
 export function TasteSummary({ profile, onEdit, onClear }: { profile: TasteProfile; onEdit: () => void; onClear: () => void }) {
   return (
-    <div className="grid gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 text-sm shadow-sm dark:border-emerald-900 dark:bg-emerald-950/50">
+    <div className="grid gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-950/45 p-3.5 text-sm shadow-sm sm:p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-title-md">
-          <Sparkles className="size-4 text-amber-600 dark:text-amber-400" /> Gu du lịch của bạn
+        <p className="flex items-center gap-1.5 text-title-md text-white">
+          <Sparkles className="size-4 text-amber-400" /> Gu du lịch của bạn
         </p>
-        <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={onEdit}>Hỏi lại</Button>
-          <Button size="sm" variant="ghost" onClick={onClear}>Xóa</Button>
+        <div className="flex shrink-0 gap-1">
+          <Button size="sm" variant="ghost" className="min-h-8 px-2.5 text-slate-300 hover:text-white" onClick={onEdit}>Hỏi lại</Button>
+          <Button size="sm" variant="ghost" className="min-h-8 px-2.5 text-slate-300 hover:text-white" onClick={onClear}>Xóa</Button>
         </div>
       </div>
-      <p className="text-pretty leading-relaxed text-foreground/90">{profile.summary}</p>
+      <p className="text-pretty leading-relaxed text-slate-200">{profile.summary}</p>
       <div className="flex flex-wrap gap-1.5">
         {profile.styles.map((s) => <Badge key={s}>{STYLE_LABEL[s]}</Badge>)}
-        {profile.budgetHint && <Badge variant="outline">Ngân sách: {BUDGET_LABEL[profile.budgetHint]}</Badge>}
+        {profile.budgetHint && <Badge variant="outline" className="text-slate-300">Ngân sách: {BUDGET_LABEL[profile.budgetHint]}</Badge>}
         {profile.avoid.map((a) => <Badge key={a} variant="soft">Tránh: {a}</Badge>)}
       </div>
     </div>
@@ -131,7 +131,7 @@ export function TasteChat({ open, onOpenChange, onDone }: {
                         'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         on
                           ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                          : 'border-black/[0.09] bg-card hover:border-primary/40 hover:bg-secondary/60 dark:border-white/[0.12]',
+                          : 'border-white/15 bg-card text-slate-200 hover:border-primary/40 hover:bg-secondary/60',
                       )}>
                       {on && <Check className="size-4" />} {o}
                     </button>
@@ -149,7 +149,7 @@ export function TasteChat({ open, onOpenChange, onDone }: {
           {ask.isPending && (
             <p role="status" className="flex items-center gap-2 pl-10 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Đang nghĩ câu tiếp theo…</p>
           )}
-          {warning && <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">{warning}</p>}
+          {warning && <p className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">{warning}</p>}
           {profile && (
             <div className="grid gap-3">
               <TasteSummary profile={profile} onEdit={restart} onClear={restart} />
@@ -181,7 +181,7 @@ function Bubble({ from, children }: { from: 'ai' | 'me'; children: ReactNode }) 
       <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary ring-1 ring-inset ring-primary/15" aria-hidden>
         <Bot className="size-4" />
       </span>
-      <p className="max-w-[85%] rounded-2xl rounded-tl-sm border border-black/[0.06] bg-muted/70 px-4 py-2.5 text-sm leading-relaxed dark:border-white/[0.08]">
+      <p className="max-w-[85%] rounded-2xl rounded-tl-sm border border-white/10 bg-muted/70 px-4 py-2.5 text-sm leading-relaxed text-slate-100">
         {children}
       </p>
     </div>

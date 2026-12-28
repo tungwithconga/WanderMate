@@ -45,23 +45,23 @@ import type {
 type Mut = ReturnType<typeof useTripMutations>;
 
 const STATUS_STYLE: Record<ItemStatus, string> = {
-  OPTION: 'border-amber-300/90 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
-  CONFIRMED: 'border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
-  DONE: 'border-teal-400/70 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200',
-  SKIPPED: 'border-stone-300 bg-stone-100 text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300',
+  OPTION: 'border-amber-400/30 bg-amber-500/15 text-amber-200',
+  CONFIRMED: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200',
+  DONE: 'border-teal-400/30 bg-teal-500/15 text-teal-200',
+  SKIPPED: 'border-white/15 bg-white/10 text-slate-300',
 };
 
 const CARD_ACCENT: Record<ItemStatus, string> = {
-  OPTION: 'border-dashed border-amber-300/90 bg-amber-50/20 dark:border-amber-800/80 dark:bg-amber-950/15',
-  CONFIRMED: 'border-black/[0.08] bg-card dark:border-white/[0.1]',
-  DONE: 'border-emerald-200/90 bg-emerald-50/25 dark:border-emerald-900/70 dark:bg-emerald-950/20',
-  SKIPPED: 'border-black/[0.06] bg-muted/40 opacity-65 dark:border-white/[0.08]',
+  OPTION: 'border-dashed border-amber-400/35 bg-amber-500/10',
+  CONFIRMED: 'border-white/10 bg-card',
+  DONE: 'border-emerald-500/25 bg-emerald-950/35',
+  SKIPPED: 'border-white/10 bg-muted/40 opacity-70',
 };
 
 const BOOKING_STYLE: Record<BookingStatus, string> = {
-  UNBOOKED: 'border-amber-300/80 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
-  DEPOSITED: 'border-teal-300/80 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200',
-  BOOKED: 'border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
+  UNBOOKED: 'border-amber-400/30 bg-amber-500/15 text-amber-200',
+  DEPOSITED: 'border-teal-400/30 bg-teal-500/15 text-teal-200',
+  BOOKED: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200',
 };
 
 async function copyCode(text: string) {
@@ -144,7 +144,7 @@ export function TripItemCard({
   return (
     <div
       className={cn(
-        'rounded-2xl border p-3.5 shadow-sm transition-all duration-200 sm:p-4',
+        'w-full min-w-0 overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-200 sm:p-4',
         CARD_ACCENT[status],
       )}
     >
@@ -214,7 +214,7 @@ export function TripItemCard({
                 </span>
               )}
               {recordedAmount != null && recordedAmount > 0 && (
-                <span className="inline-flex min-h-7 items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                <span className="inline-flex min-h-7 items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 font-semibold text-emerald-200">
                   <Receipt className="size-3" aria-hidden /> Đã chi {vnd(recordedAmount)}
                 </span>
               )}
@@ -222,7 +222,7 @@ export function TripItemCard({
           )}
           {!hasPracticalInfo && recordedAmount != null && recordedAmount > 0 && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="inline-flex min-h-7 items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+              <span className="inline-flex min-h-7 items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 font-semibold text-emerald-200">
                 <Receipt className="size-3" aria-hidden /> Đã chi {vnd(recordedAmount)}
               </span>
             </div>
@@ -239,7 +239,7 @@ export function TripItemCard({
               aria-label={`${liked ? 'Bỏ thích' : 'Thích'} ${item.name}, ${voters.length} lượt thích`}
               title={voters.length ? `Thích: ${voters.join(', ')}` : 'Chưa ai thích'}
               className={`no-print inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums transition-all duration-200 active:scale-95 disabled:cursor-default ${
-                liked ? 'bg-orange-50 text-orange-600 ring-1 ring-inset ring-orange-500/20 dark:bg-orange-950/70 dark:text-orange-300' : 'text-muted-foreground hover:bg-muted'
+                liked ? 'bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-400/25' : 'text-slate-400 hover:bg-muted'
               }`}
             >
               <Heart className={`size-4 ${liked ? 'fill-current' : ''}`} /> {voters.length || ''}
@@ -255,7 +255,7 @@ export function TripItemCard({
               {item.lineTotal != null ? vnd(item.lineTotal) : <Badge variant="warn">Chưa có giá</Badge>}
             </span>
             {status === 'OPTION' && item.lineTotal != null && (
-              <p className="text-[11px] text-amber-700 dark:text-amber-300">Chưa tính tổng</p>
+              <p className="text-[11px] text-amber-300">Chưa tính tổng</p>
             )}
           </div>
           {(item.lat != null || item.placeId) && (

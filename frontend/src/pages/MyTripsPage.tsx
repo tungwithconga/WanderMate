@@ -11,10 +11,10 @@ import { storage } from '@/lib/storage';
 import { addDays, formatTimeHm, viDate, viDateLong } from '@/lib/format';
 
 const TONES = [
-  'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-700/10 dark:bg-emerald-950/60 dark:text-emerald-300',
-  'bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-600/10 dark:bg-orange-950/60 dark:text-orange-300',
-  'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/60 dark:text-amber-300',
-  'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-700/10 dark:bg-teal-950/60 dark:text-teal-300',
+  'bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/25',
+  'bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-400/25',
+  'bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/25',
+  'bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-400/25',
 ];
 
 async function copyLink(token: string) {
@@ -33,11 +33,11 @@ export default function MyTripsPage() {
   return (
     <>
       <AppHeader />
-      <main className="container grid gap-6 py-8 md:py-10">
+      <main className="container grid w-full min-w-0 gap-6 py-8 md:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid gap-2">
             <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-display-md">Chuyến đi của tôi</h1>
-            <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-black/[0.07] bg-card px-3.5 py-1.5 text-xs text-muted-foreground shadow-sm dark:border-white/[0.09]">
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-card px-3.5 py-1.5 text-xs text-slate-300 shadow-sm">
               <Info className="size-3.5 text-primary" aria-hidden /> Danh sách và bản xem ngoại tuyến lưu trên trình duyệt này.
             </p>
           </div>
@@ -47,7 +47,7 @@ export default function MyTripsPage() {
         </div>
 
         {trips.length === 0 ? (
-          <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-dashed border-black/[0.12] bg-card/70 px-6 py-14 text-center shadow-sm dark:border-white/[0.14]">
+          <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-card/70 px-6 py-14 text-center shadow-sm">
             <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-secondary text-primary ring-1 ring-inset ring-primary/15" aria-hidden>
               <Luggage className="size-7" />
             </span>
@@ -71,7 +71,7 @@ export default function MyTripsPage() {
                 : `Bắt đầu ${viDateLong(t.startDate)}`;
               return (
                 <li key={t.token}>
-                  <Card className="flex h-full flex-col gap-4 p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
+                  <Card className="flex h-full w-full min-w-0 flex-col gap-4 overflow-hidden p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
                     <div className="flex items-start justify-between gap-2">
                       <span className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl ${TONES[i % TONES.length]}`} aria-hidden>
                         <Luggage className="size-5" />
@@ -99,7 +99,7 @@ export default function MyTripsPage() {
                       </p>
                     </div>
 
-                    <div className="grid gap-1.5 border-y border-black/[0.06] py-3 text-xs text-muted-foreground tabular-nums dark:border-white/[0.08]">
+                    <div className="grid gap-1.5 border-y border-white/10 py-3 text-xs text-slate-400 tabular-nums">
                       <p className="inline-flex items-center gap-2">
                         <CalendarDays className="size-3.5 shrink-0 text-primary" aria-hidden />
                         <span>{dateRange}</span>

@@ -7,7 +7,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
       type={type}
       ref={ref}
       className={cn(
-        'flex min-h-11 w-full rounded-xl border border-black/[0.1] bg-card px-3.5 py-2 text-base transition-all duration-200 placeholder:text-muted-foreground/75 hover:border-black/[0.2] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-0 disabled:opacity-50 dark:border-white/[0.14] dark:hover:border-white/[0.24]',
+        'flex min-h-11 w-full rounded-xl border border-white/15 bg-card px-3.5 py-2 text-base text-foreground transition-all duration-200 placeholder:text-muted-foreground/75 hover:border-white/25 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-0 disabled:opacity-50',
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'flex min-h-11 w-full rounded-xl border border-black/[0.1] bg-card px-3 py-2 text-base transition-all duration-200 hover:border-black/[0.2] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-0 dark:border-white/[0.14]',
+        'flex min-h-11 w-full rounded-xl border border-white/15 bg-card px-3 py-2 text-base text-foreground transition-all duration-200 hover:border-white/25 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-0',
         className,
       )}
       {...props}

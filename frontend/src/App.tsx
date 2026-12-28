@@ -27,17 +27,19 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <ServerWakeContext.Provider value={wake}>
         <BrowserRouter>
-          <WakeScreen {...wake} />
-          <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Đang tải…</div>}>
-            <Routes>
-              <Route path="/" element={<SearchPage />} />
-              <Route path="/d" element={<ResultsPage />} />
-              <Route path="/t/:token" element={<TripPage />} />
-              <Route path="/chuyen-di" element={<MyTripsPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-          <Toaster richColors position="top-center" closeButton />
+          <div className="min-h-screen w-full overflow-x-hidden">
+            <WakeScreen {...wake} />
+            <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Đang tải…</div>}>
+              <Routes>
+                <Route path="/" element={<SearchPage />} />
+                <Route path="/d" element={<ResultsPage />} />
+                <Route path="/t/:token" element={<TripPage />} />
+                <Route path="/chuyen-di" element={<MyTripsPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+            <Toaster richColors position="top-center" closeButton />
+          </div>
         </BrowserRouter>
       </ServerWakeContext.Provider>
     </QueryClientProvider>

@@ -88,25 +88,25 @@ export function SearchForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="grid gap-5 rounded-2xl border border-black/[0.07] bg-card p-5 text-card-foreground shadow-lg sm:p-7 dark:border-white/[0.1]"
+      className="grid w-full min-w-0 gap-3.5 rounded-2xl border border-white/10 bg-card p-4 text-card-foreground shadow-lg sm:p-5"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Bước 1 · Chọn hành trình</p>
-          <h2 className="mt-0.5 text-headline-md">Lên kèo đi chơi cùng hội bạn</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">Bước 1 · Chọn hành trình</p>
+          <h2 className="text-title-lg sm:text-headline-md">Lên kèo đi chơi cùng hội bạn</h2>
         </div>
         <Badge variant="soft" className="shrink-0">
           <Zap className="size-3" aria-hidden /> Miễn phí
         </Badge>
       </div>
 
-      <div className="grid gap-2">
+      <div className="grid gap-1.5">
         <Label htmlFor="q">Điểm đến</Label>
         <div className="relative">
           <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-primary" aria-hidden />
           <Input
             id="q"
-            className="pl-10"
+            className="min-h-10 pl-10"
             placeholder="Nhập thành phố hoặc địa danh…"
             autoComplete="off"
             aria-invalid={!!errors.q}
@@ -122,10 +122,10 @@ export function SearchForm({
                 type="button"
                 onClick={() => setValue('q', city, { shouldValidate: true })}
                 className={cn(
-                  'inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-semibold transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'inline-flex min-h-7 items-center rounded-full border px-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active
                     ? 'border-primary bg-secondary text-secondary-foreground'
-                    : 'border-black/[0.07] bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground dark:border-white/[0.09]',
+                    : 'border-white/10 bg-muted/60 text-slate-300 hover:bg-muted hover:text-white',
                 )}
               >
                 {city}
@@ -136,13 +136,13 @@ export function SearchForm({
         <FieldError msg={errors.q?.message} />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="grid content-start gap-1.5">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid content-start gap-1">
           <Label htmlFor="checkIn">Ngày nhận phòng</Label>
           <Input
             id="checkIn"
             type="date"
-            className="tabular-nums"
+            className="min-h-10 tabular-nums [color-scheme:dark]"
             min={ymd(new Date())}
             aria-invalid={!!errors.checkIn}
             {...register('checkIn', {
@@ -154,11 +154,11 @@ export function SearchForm({
           />
           <FieldError msg={errors.checkIn?.message} />
         </div>
-        <div className="grid content-start gap-1.5">
+        <div className="grid content-start gap-1">
           <Label htmlFor="checkOut">
             Ngày trả phòng{' '}
             {nights > 0 && (
-              <span className="ml-1 inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground tabular-nums">
+              <span className="ml-1 inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground tabular-nums">
                 {nights} đêm
               </span>
             )}
@@ -166,7 +166,7 @@ export function SearchForm({
           <Input
             id="checkOut"
             type="date"
-            className="tabular-nums aria-[invalid=true]:border-destructive"
+            className="min-h-10 tabular-nums [color-scheme:dark] aria-[invalid=true]:border-destructive"
             min={checkIn ? addDays(checkIn, 1) : undefined}
             aria-invalid={!!errors.checkOut}
             {...register('checkOut')}
@@ -175,7 +175,7 @@ export function SearchForm({
         </div>
       </div>
 
-      <div className="grid content-start gap-1.5">
+      <div className="grid content-start gap-1">
         <div className="flex items-baseline justify-between gap-2">
           <Label htmlFor="people">Số lượng thành viên</Label>
           <span className="text-xs text-muted-foreground tabular-nums">1–30 người</span>
@@ -190,7 +190,7 @@ export function SearchForm({
               <div
                 role="group"
                 aria-label="Số người"
-                className="flex min-h-11 items-center justify-between rounded-xl border border-black/[0.1] bg-card px-1.5 dark:border-white/[0.14]"
+                className="flex min-h-10 items-center justify-between rounded-xl border border-white/15 bg-card px-1.5"
               >
                 <button
                   type="button"
@@ -231,7 +231,7 @@ export function SearchForm({
         <FieldError msg={errors.people?.message} />
       </div>
 
-      <fieldset className="grid gap-2">
+      <fieldset className="grid gap-1.5">
         <legend className="text-sm font-semibold">Mức ngân sách</legend>
         <Controller
           control={control}
@@ -249,10 +249,10 @@ export function SearchForm({
                     aria-checked={selected}
                     onClick={() => field.onChange(b)}
                     className={cn(
-                      'flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3',
+                      'flex flex-col items-start gap-0.5 rounded-xl border p-2 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-2.5',
                       selected
-                        ? 'border-primary bg-secondary/90 text-secondary-foreground ring-1 ring-primary/20'
-                        : 'border-black/[0.08] bg-card text-foreground hover:bg-muted/60 dark:border-white/[0.1]',
+                        ? 'border-primary bg-secondary/90 text-secondary-foreground ring-1 ring-primary/25'
+                        : 'border-white/10 bg-card text-foreground hover:bg-muted/60',
                     )}
                   >
                     <span className="flex w-full items-center justify-between gap-1">
@@ -269,7 +269,7 @@ export function SearchForm({
         />
       </fieldset>
 
-      <fieldset className="grid gap-2">
+      <fieldset className="grid gap-1.5">
         <legend className="text-sm font-semibold">Phong cách du lịch</legend>
         <Controller
           control={control}
@@ -286,14 +286,14 @@ export function SearchForm({
                     aria-pressed={on}
                     onClick={() => field.onChange(on ? field.value.filter((x) => x !== s) : [...field.value, s])}
                     className={cn(
-                      'inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'inline-flex min-h-10 items-center justify-between gap-2 rounded-xl border px-3 text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       on
                         ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                        : 'border-black/[0.08] bg-card text-foreground hover:bg-muted/60 dark:border-white/[0.1]',
+                        : 'border-white/10 bg-card text-foreground hover:bg-muted/60',
                     )}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <Icon className="size-4 shrink-0" aria-hidden /> {STYLE_LABEL[s]}
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <Icon className="size-4 shrink-0" aria-hidden /> <span className="truncate">{STYLE_LABEL[s]}</span>
                     </span>
                     {on && <Check className="size-4 shrink-0" aria-hidden />}
                   </button>
@@ -304,7 +304,7 @@ export function SearchForm({
         />
       </fieldset>
 
-      <Button type="submit" variant="accent" size="lg" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" variant="accent" size="lg" className="min-h-11 w-full" disabled={isSubmitting}>
         <Search /> Khám phá gợi ý ngay
       </Button>
     </form>

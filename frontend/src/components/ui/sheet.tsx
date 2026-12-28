@@ -27,7 +27,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[min(500px,calc(100%-1.5rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-black/[0.08] bg-card p-5 shadow-lg sm:p-6 dark:border-white/[0.1]',
+        'fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[min(500px,calc(100vw-1.5rem))] max-w-full -translate-x-1/2 -translate-y-1/2 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-card p-4 shadow-lg sm:p-6',
         className,
       )}
       {...props}
@@ -52,11 +52,11 @@ export const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed z-50 flex flex-col gap-4 overflow-y-auto bg-card p-5 shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300',
+        'fixed z-50 flex max-w-full flex-col gap-4 overflow-x-hidden overflow-y-auto bg-card p-4 shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300 sm:p-5',
         side === 'right' &&
-          'inset-y-0 right-0 h-full w-[min(440px,100%)] border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
+          'inset-y-0 right-0 h-full w-[min(440px,100vw)] border-l border-white/10 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
         side === 'bottom' &&
-          'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl border-t pb-[max(1.25rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+          'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl border-t border-white/10 pb-[max(1.25rem,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         className,
       )}
       {...props}

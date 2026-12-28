@@ -13,18 +13,18 @@ const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5';
 // Icon và màu cho thẻ dịch vụ, chọn theo tên loại dịch vụ backend trả về
 function serviceLook(kind: string): [LucideIcon, string] {
   const k = kind.toLowerCase();
-  if (k.includes('xe máy')) return [Bike, 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-700/10 dark:bg-emerald-950/60 dark:text-emerald-300'];
-  if (k.includes('ô tô') || k.includes('oto')) return [Car, 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/10 dark:bg-indigo-950/60 dark:text-indigo-300'];
-  if (k.includes('tour')) return [Flag, 'bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-600/10 dark:bg-orange-950/60 dark:text-orange-300'];
-  if (k.includes('vé')) return [Ticket, 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/60 dark:text-amber-300'];
-  if (k.includes('đưa đón') || k.includes('sân bay')) return [Bus, 'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-700/10 dark:bg-teal-950/60 dark:text-teal-300'];
-  return [Wrench, 'bg-stone-100 text-stone-700 ring-1 ring-inset ring-stone-500/10 dark:bg-stone-800 dark:text-stone-300'];
+  if (k.includes('xe máy')) return [Bike, 'bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/25'];
+  if (k.includes('ô tô') || k.includes('oto')) return [Car, 'bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-400/25'];
+  if (k.includes('tour')) return [Flag, 'bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-400/25'];
+  if (k.includes('vé')) return [Ticket, 'bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/25'];
+  if (k.includes('đưa đón') || k.includes('sân bay')) return [Bus, 'bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-400/25'];
+  return [Wrench, 'bg-white/10 text-slate-300 ring-1 ring-inset ring-white/15'];
 }
 
 /** Lọc nơi "nổi bật": có trang Wikidata/Wikipedia trong dữ liệu bản đồ mở. Không phải điểm đánh giá sao. */
 function NotableToggle({ on, onChange, count }: { on: boolean; onChange: (v: boolean) => void; count: number }) {
   return (
-    <label className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-full border border-black/[0.08] bg-card px-4 text-sm font-semibold text-muted-foreground shadow-sm transition-all duration-200 active:scale-[0.98] has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:border-white/[0.1]"
+    <label className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-card px-4 text-sm font-semibold text-slate-300 shadow-sm transition-all duration-200 active:scale-[0.98] has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
       title="Nơi có trang Wikipedia/Wikidata, thường là địa điểm được nhiều người biết. Xem điểm đánh giá thật trên Google Maps.">
       <input type="checkbox" className="sr-only" checked={on} onChange={(e) => onChange(e.target.checked)} />
       <Award className="size-4" aria-hidden /> Chỉ nơi nổi bật ({count})
@@ -69,17 +69,17 @@ export function StaysTab({ data }: { data: SuggestResponse }) {
           {data.serviceTips.map((s) => {
             const [Icon, tone] = serviceLook(s.kind);
             return (
-              <Card key={s.kind} className="flex flex-col gap-3 p-5">
-                <div className="flex items-start gap-3">
+              <Card key={s.kind} className="flex w-full min-w-0 flex-col gap-3 overflow-hidden p-4 sm:p-5">
+                <div className="flex min-w-0 items-start gap-3">
                   <span className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`} aria-hidden><Icon className="size-5" /></span>
-                  <div className="grid">
-                    <p className="text-title-md">{s.kind}</p>
+                  <div className="grid min-w-0">
+                    <p className="break-words text-title-md">{s.kind}</p>
                     {s.priceRange
-                      ? <p className="text-xs font-semibold text-primary">{priceRange(s.priceRange.min, s.priceRange.max, s.priceRange.unit)} (tham khảo)</p>
-                      : <p className="text-xs font-semibold text-muted-foreground">Giá: chưa có thông tin</p>}
+                      ? <p className="text-xs font-semibold text-primary tabular-nums">{priceRange(s.priceRange.min, s.priceRange.max, s.priceRange.unit)} (tham khảo)</p>
+                      : <p className="text-xs font-semibold text-slate-400">Giá: chưa có thông tin</p>}
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">{s.note}</p>
+                <p className="break-words text-sm text-slate-300">{s.note}</p>
                 {safeUrl(s.searchUrl) && (
                   <Button variant="soft" className="mt-auto w-full" asChild>
                     <a href={s.searchUrl} target="_blank" rel="noopener noreferrer"><MapPin /> Tìm trên bản đồ</a>

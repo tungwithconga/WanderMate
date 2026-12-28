@@ -55,7 +55,7 @@ export function IndoorAlternativesModal({
     <Dialog open={!!item} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[88vh] overflow-y-auto">
         <div className="flex items-start gap-3 pr-8">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300" aria-hidden>
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 ring-1 ring-inset ring-sky-400/25" aria-hidden>
             <CloudRain className="size-5" />
           </span>
           <div className="grid gap-0.5">

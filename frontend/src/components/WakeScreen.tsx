@@ -13,12 +13,12 @@ export function WakeScreen({ state, seconds, retry }: { state: WakeState; second
   const pct = Math.min(95, Math.max(8, (seconds / 65) * 100));
   return (
     <div role="status" aria-live="polite" className="fixed inset-x-0 top-3 z-50 flex justify-center px-3">
-      <div className="flex w-full max-w-lg items-start gap-3.5 rounded-2xl border border-black/[0.08] bg-card/95 p-4 shadow-lg backdrop-blur-md sm:p-5 dark:border-white/[0.12]">
+      <div className="flex w-full max-w-lg items-start gap-3.5 rounded-2xl border border-white/15 bg-card/95 p-4 shadow-lg backdrop-blur-md sm:p-5">
         <span
           className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${
             state === 'waking'
               ? 'bg-secondary text-primary'
-              : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+              : 'bg-amber-500/15 text-amber-300'
           }`}
           aria-hidden
         >
