@@ -1,5 +1,5 @@
 import { Cloud, CloudOff, CloudRain, CloudSun, Droplets, History, Sun, Sunrise, Sunset } from 'lucide-react';
-import { hm, viDateLong } from '@/lib/format';
+import { hm, viDateLong, withinForecast } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { GoldenHour, WeatherDay } from '@/types/api';
 
@@ -96,7 +96,9 @@ export function WeatherStrip({ weather, golden = [] }: { weather: WeatherDay[]; 
               ) : (
                 <div className="grid gap-0.5">
                   <p className="text-sm font-semibold">Chưa có dự báo</p>
-                  <p className="text-xs text-slate-400">Dự báo chỉ có cho 16 ngày tới</p>
+                  <p className="text-xs text-slate-400">
+                    {withinForecast(d) ? 'Tạm thời chưa lấy được, thử lại sau' : 'Dự báo chỉ có cho 16 ngày tới'}
+                  </p>
                 </div>
               )}
               {sunrise && sunset && (

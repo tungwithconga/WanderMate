@@ -11,12 +11,16 @@ import { OverviewTab } from '@/components/OverviewTab';
 import { FoodTab, SpotsTab, StaysTab } from '@/components/ListsTabs';
 import { WeatherStrip } from '@/components/WeatherStrip';
 import { CartButton, TripCartProvider } from '@/components/TripCart';
+import { useForecastFallback } from '@/hooks/useForecastFallback';
 import { useSearchCriteria } from '@/hooks/useSearchCriteria';
 import { api } from '@/services/api';
 import { BUDGET_LABEL, STYLE_LABEL } from '@/lib/labels';
 import { daysBetween, viDate } from '@/lib/format';
 import { storage } from '@/lib/storage';
 import type { FoodNote, ItineraryResponse } from '@/types/api';
+
+/** Cảnh báo thời tiết của SuggestService; ẩn đi khi trình duyệt đã lấy bù đủ dự báo. */
+const WEATHER_WARNING = /^(Chưa lấy được dự báo thời tiết|Thời tiết chỉ dự báo được)/;
 
 const MapTab = lazy(() => import('@/components/MapTab'));
 
@@ -44,6 +48,12 @@ export default function ResultsPage() {
   });
 
   const notes = useMemo(() => new Map<string, FoodNote>((itinerary?.foodNotes ?? []).map((n) => [n.placeId, n])), [itinerary]);
+
+  const { weather, complete: weatherComplete } = useForecastFallback(
+    suggest.data?.data.weather,
+    suggest.data?.data.goldenHours.map((g) => g.date) ?? [],
+    suggest.data?.data.destination,
+  );
 
   if (!form || !request) return <Navigate to="/" replace />;
   const data = suggest.data?.data;
@@ -148,8 +158,8 @@ export default function ResultsPage() {
         )}
         {data && (
           <>
-            <WeatherStrip weather={data.weather} golden={data.goldenHours} />
-            <Warnings items={data.warnings} />
+            <WeatherStrip weather={weather ?? data.weather} golden={data.goldenHours} />
+            <Warnings items={weatherComplete ? data.warnings.filter((w) => !WEATHER_WARNING.test(w)) : data.warnings} />
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList>
                 <TabsTrigger value="overview"><CalendarDays /> Tổng quan & Lịch trình</TabsTrigger>

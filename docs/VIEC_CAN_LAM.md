@@ -5,7 +5,7 @@ Trạng thái: Chờ → Đang làm (ghi tên nhánh) → Chờ duyệt (ghi lin
 | # | Việc | Bên làm | Trạng thái |
 |---|---|---|---|
 | 1 | Áp bản vá tràn ngang trên điện thoại (`fix-mobile.patch`) | Antigravity | Xong |
-| 2 | Thời tiết không hiện trên bản thật | Antigravity | Chờ |
+| 2 | Thời tiết không hiện trên bản thật | Antigravity | Chờ duyệt (`fix/weather-browser-fallback`) |
 | 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Chờ |
 | 4 | Đánh dấu "đã chuyển tiền" – giao diện | Claude | Chờ việc 3 |
 | 5 | Dữ liệu điểm nổi bật cho 6 điểm đến | Claude | Chờ |
@@ -48,3 +48,4 @@ Ghi: ngày – ai – nội dung.
 - 30/12/2026 – Claude – Workflow sao lưu nay mã hóa file trước khi tải lên. Tùng cần thêm secret `BACKUP_PASSPHRASE`.
 - 30/12/2026 – Antigravity – Đã áp `fix-mobile.patch` và `phoi-hop-antigravity.patch` (`.github/workflows/ci.yml`, `.github/workflows/backup-db.yml`, `AGENTS.md`, `docs/VIEC_CAN_LAM.md`) trên nhánh `chore/phoi-hop`, đang kiểm tra và mở PR.
 - 30/12/2026 – Antigravity – PR #1 đã merge (việc #1 → Xong). Trên nhánh `chore/ci-destination-cache-it`, cập nhật `.github/workflows/ci.yml` sang `mvn -B test -Dtest='*Test,*IT' -Dapi.version=1.44` vì `mvn -B test` mặc định không chạy `*IT` (log CI cũ chỉ chạy 69 unit test, không có `DestinationCacheIT`).
+- 30/12/2026 – Antigravity – Áp `fix-weather.patch` trên nhánh `fix/weather-browser-fallback` (trình duyệt tự lấy bù dự báo Open-Meteo khi backend Render không gọi được Open-Meteo), cập nhật trạng thái việc #2 sang Chờ duyệt.

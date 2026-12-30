@@ -19,6 +19,7 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { TripItemCard } from '@/components/TripItemCard';
 import { TripLogisticsCard } from '@/components/TripLogisticsCard';
 import { WeatherStrip } from '@/components/WeatherStrip';
+import { useForecastFallback } from '@/hooks/useForecastFallback';
 import { useGroup, useGroupAction } from '@/hooks/useGroup';
 import { useServerWakeContext } from '@/hooks/useServerWake';
 import { useEditCode, useTrip, useTripMutations } from '@/hooks/useTrip';
@@ -81,6 +82,11 @@ export default function TripPage() {
     staleTime: 60 * 60_000,
     retry: false,
   });
+  const { weather } = useForecastFallback(
+    weatherQ.data,
+    trip ? Array.from({ length: trip.nights + 1 }, (_, i) => addDays(trip.startDate, i)) : [],
+    trip?.items.find((i) => i.lat != null && i.lon != null),
+  );
   const cloneMut = useMutation({
     mutationFn: () => api.cloneTrip(token!),
     onSuccess: (res) => {
@@ -242,8 +248,8 @@ export default function TripPage() {
           onSave={(payload) => m.rename.mutate({ ...payload, expectedVersion: trip.version })}
         />
 
-        {weatherQ.data && weatherQ.data.length > 0 && (
-          <WeatherStrip weather={weatherQ.data} />
+        {weather && weather.length > 0 && (
+          <WeatherStrip weather={weather} />
         )}
 
         {/* Thanh chuyển ngày sticky tiện bấm bằng ngón cái trên mobile */}
@@ -289,7 +295,7 @@ export default function TripPage() {
           <div className="grid min-w-0 gap-5 lg:order-1">
         {days.map((d) => {
           const dayDate = addDays(trip.startDate, d - 1);
-          const rawDayWeather = weatherQ.data?.find((w) => w.date === dayDate);
+          const rawDayWeather = weather?.find((w) => w.date === dayDate);
           const dayWeather = rawDayWeather && rawDayWeather.dataSource !== 'UNAVAILABLE' ? rawDayWeather : undefined;
           const isHistoricalWeather = dayWeather?.dataSource === 'HISTORICAL_AVG';
           const isRainy = !!dayWeather && ((dayWeather.rainChance ?? 0) >= 50 || dayWeather.weatherCode >= 51);
