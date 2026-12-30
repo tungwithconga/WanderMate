@@ -35,6 +35,12 @@ export const addDays = (s: string, n: number) => {
 export const daysBetween = (a: string, b: string) =>
   Math.round((parseYmd(b).getTime() - parseYmd(a).getTime()) / 86_400_000);
 
+/** Open-Meteo dự báo được hôm nay và 15 ngày tiếp theo. */
+export const withinForecast = (s: string) => {
+  const n = daysBetween(ymd(new Date()), s);
+  return n >= 0 && n <= 15;
+};
+
 const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 export const viDate = (s?: string) => {
