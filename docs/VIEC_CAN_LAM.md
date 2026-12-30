@@ -4,7 +4,7 @@ Trạng thái: Chờ → Đang làm (ghi tên nhánh) → Chờ duyệt (ghi lin
 
 | # | Việc | Bên làm | Trạng thái |
 |---|---|---|---|
-| 1 | Áp bản vá tràn ngang trên điện thoại (`fix-mobile.patch`) | Antigravity | Chờ duyệt (`chore/phoi-hop`) |
+| 1 | Áp bản vá tràn ngang trên điện thoại (`fix-mobile.patch`) | Antigravity | Chờ duyệt (https://github.com/tungwithconga/WanderMate/pull/1) |
 | 2 | Thời tiết không hiện trên bản thật | Antigravity | Chờ |
 | 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Chờ |
 | 4 | Đánh dấu "đã chuyển tiền" – giao diện | Claude | Chờ việc 3 |
