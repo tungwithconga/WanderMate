@@ -67,8 +67,8 @@ export default function SearchPage() {
       <main>
         <div className="editorial-hero border-b border-white/[0.07]">
           <section id="tim-kiem" className="container grid scroll-mt-16 items-start gap-6 py-5 md:py-7 lg:grid-cols-[1fr_minmax(0,32rem)] lg:gap-10">
-            <div className="grid min-w-0 gap-4 lg:pt-2">
-              <Badge className="w-fit">
+            <div className="grid min-w-0 grid-cols-1 gap-4 lg:pt-2">
+              <Badge className="w-fit max-w-full whitespace-normal">
                 <Sparkles className="size-3" aria-hidden /> Lên lịch & vận hành chuyến đi nhóm 1–30 người
               </Badge>
               <div className="grid gap-1.5">
