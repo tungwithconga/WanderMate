@@ -19,7 +19,7 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - run: mvn -B test
+      - run: mvn -B test -Dtest='*Test,*IT' -Dapi.version=1.44
   frontend:
     runs-on: ubuntu-latest
     defaults:
