@@ -137,7 +137,7 @@ export default function ResultsPage() {
         </section>
       </div>
 
-      <main className="container grid w-full min-w-0 gap-5 py-5 pb-28">
+      <main className="container grid w-full min-w-0 grid-cols-1 gap-5 py-5 pb-28">
         {dest.isError && <ErrorState message={dest.error.message} onRetry={() => dest.refetch()} />}
         {suggest.isError && <ErrorState message={suggest.error.message} onRetry={() => suggest.refetch()} />}
         {(dest.isLoading || suggest.isLoading) && (
