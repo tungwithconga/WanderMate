@@ -31,6 +31,19 @@ class OpeningHoursTest {
     }
 
     @Test
+    void movesPlaceClosedForMostOfSlot() {
+        // Dinh III Bảo Đại nghỉ 11:00-13:00: buổi trưa chỉ mở 1 tiếng cuối
+        assertEquals(Slot.MORNING, OpeningHours.adjustSlot(Slot.NOON, "Mo-Su 07:00-11:00, 13:00-17:00", MONDAY));
+        assertEquals(Slot.EVENING, OpeningHours.adjustSlot(Slot.AFTERNOON, "17:00-23:00", MONDAY));
+    }
+
+    @Test
+    void keepsSlotWhenNoSlotIsMostlyOpen() {
+        assertEquals(Slot.NOON, OpeningHours.adjustSlot(Slot.NOON, "12:00-13:00", MONDAY));
+        assertEquals(Slot.NOON, OpeningHours.adjustSlot(Slot.MORNING, "12:00-13:00", MONDAY));
+    }
+
+    @Test
     void handlesOvernightHours() {
         assertEquals(Slot.EVENING, OpeningHours.adjustSlot(Slot.MORNING, "18:00-02:00", MONDAY));
         assertEquals(Slot.EVENING, OpeningHours.adjustSlot(Slot.EVENING, "18:00-02:00", MONDAY));

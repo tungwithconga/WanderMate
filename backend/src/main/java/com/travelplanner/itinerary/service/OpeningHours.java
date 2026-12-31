@@ -5,6 +5,7 @@ import com.travelplanner.itinerary.dto.Slot;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -16,12 +17,10 @@ import java.util.regex.Pattern;
 /**
  * Kiểm tra giờ mở cửa định dạng OpenStreetMap (vd: {@code Mo-Su 06:00-12:00},
  * {@code Mo-Fr 08:00-12:00; Sa-Su 14:00-21:00}, {@code 18:00-02:00}, {@code 24/7})
- * để điều chỉnh buổi nếu địa điểm đóng cửa suốt buổi AI xếp.
+ * để điều chỉnh buổi nếu địa điểm đóng cửa quá nửa buổi AI xếp.
  * Không đọc được định dạng thì giữ nguyên buổi ban đầu.
  */
 public final class OpeningHours {
-
-    private static final int MIN_PREFERRED_OVERLAP_MINUTES = 60;
 
     private record Window(int start, int end) {
         int overlap(Window other) {
@@ -57,8 +56,8 @@ public final class OpeningHours {
     }
 
     /**
-     * Nếu {@code openingHours} đọc được và địa điểm đóng cửa suốt {@code current} vào ngày {@code date},
-     * chuyển sang buổi mở cửa gần nhất trong ngày. Không đọc được hoặc đóng cả ngày thì giữ nguyên.
+     * Nếu {@code openingHours} đọc được và địa điểm đóng cửa quá nửa buổi {@code current} vào ngày {@code date},
+     * chuyển sang buổi gần nhất trong ngày mà địa điểm mở ít nhất nửa buổi. Không đọc được hoặc đóng cả ngày thì giữ nguyên.
      */
     public static Slot adjustSlot(Slot current, String openingHours, LocalDate date) {
         if (current == null || openingHours == null || openingHours.isBlank() || date == null) {
@@ -68,19 +67,13 @@ public final class OpeningHours {
         if (open == null || open.isEmpty()) {
             return current;
         }
-        if (totalOverlap(SLOT_WINDOWS.get(current), open) > 0) {
+        if (mostlyOpen(current, open)) {
             return current;
         }
-        List<Slot> openSlots = new ArrayList<>();
-        List<Slot> preferred = new ArrayList<>();
-        for (Slot candidate : Slot.values()) {
-            int ov = totalOverlap(SLOT_WINDOWS.get(candidate), open);
-            if (ov > 0) {
-                openSlots.add(candidate);
-                if (ov >= MIN_PREFERRED_OVERLAP_MINUTES) preferred.add(candidate);
-            }
+        List<Slot> pool = Arrays.stream(Slot.values()).filter(c -> mostlyOpen(c, open)).toList();
+        if (pool.isEmpty() && totalOverlap(SLOT_WINDOWS.get(current), open) == 0) {
+            pool = Arrays.stream(Slot.values()).filter(c -> totalOverlap(SLOT_WINDOWS.get(c), open) > 0).toList();
         }
-        List<Slot> pool = preferred.isEmpty() ? openSlots : preferred;
         if (pool.isEmpty()) return current;
 
         return pool.stream()
@@ -190,6 +183,12 @@ public final class OpeningHours {
             }
         }
         return out.isEmpty() ? null : out;
+    }
+
+    /** Mở ít nhất nửa buổi; ví dụ mở lại lúc 13:00 thì chưa hợp để xếp vào buổi trưa. */
+    private static boolean mostlyOpen(Slot slot, List<Window> open) {
+        Window w = SLOT_WINDOWS.get(slot);
+        return totalOverlap(w, open) * 2 >= w.end() - w.start();
     }
 
     private static int totalOverlap(Window slot, List<Window> open) {
