@@ -6,7 +6,7 @@ import { AppHeader, Attribution } from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CardsSkeleton, ErrorState, Warnings } from '@/components/States';
+import { CardsSkeleton, ErrorState, Warnings, WEATHER_WARNING } from '@/components/States';
 import { OverviewTab } from '@/components/OverviewTab';
 import { FoodTab, SpotsTab, StaysTab } from '@/components/ListsTabs';
 import { WeatherStrip } from '@/components/WeatherStrip';
@@ -18,9 +18,6 @@ import { BUDGET_LABEL, STYLE_LABEL } from '@/lib/labels';
 import { daysBetween, viDate } from '@/lib/format';
 import { storage } from '@/lib/storage';
 import type { FoodNote, ItineraryResponse } from '@/types/api';
-
-/** Cảnh báo thời tiết của SuggestService; ẩn đi khi trình duyệt đã lấy bù đủ dự báo. */
-const WEATHER_WARNING = /^(Chưa lấy được dự báo thời tiết|Thời tiết chỉ dự báo được)/;
 
 const MapTab = lazy(() => import('@/components/MapTab'));
 
@@ -169,7 +166,7 @@ export default function ResultsPage() {
                 <TabsTrigger value="map"><MapIcon /> Bản đồ</TabsTrigger>
               </TabsList>
               <TabsContent value="overview">
-                <OverviewTab data={data} itinerary={itinerary} loading={gen.isPending} error={gen.error?.message} onGenerate={(r) => gen.mutate(r)} />
+                <OverviewTab data={data} itinerary={itinerary} loading={gen.isPending} error={gen.error?.message} onGenerate={(r) => gen.mutate(r)} weatherComplete={weatherComplete} />
               </TabsContent>
               <TabsContent value="stays"><StaysTab data={data} /></TabsContent>
               <TabsContent value="food"><FoodTab data={data} notes={notes} /></TabsContent>

@@ -2,7 +2,7 @@ import { BedDouble, BookmarkPlus, Camera, Car, Coffee, Lightbulb, Loader2, LogIn
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ErrorState, Warnings } from '@/components/States';
+import { ErrorState, Warnings, WEATHER_WARNING } from '@/components/States';
 import { useTripCart } from '@/components/TripCart';
 import { CATEGORY_TO_ITEM, SLOT_LABEL, SLOTS } from '@/lib/labels';
 import { hm, mapsUrl, vnd, viDateLong } from '@/lib/format';
@@ -38,12 +38,15 @@ export function OverviewTab({
   loading,
   error,
   onGenerate,
+  weatherComplete,
 }: {
   data: SuggestResponse;
   itinerary?: ItineraryResponse;
   loading: boolean;
   error?: string;
   onGenerate: (regenerate: boolean) => void;
+  /** Trang đã có đủ dự báo nên không nhắc lại cảnh báo thời tiết của máy chủ. */
+  weatherComplete?: boolean;
 }) {
   const { applyItinerary } = useTripCart();
   const counts = [
@@ -97,7 +100,7 @@ export function OverviewTab({
           </p>
         )}
         {error && <ErrorState message={error} onRetry={() => onGenerate(false)} />}
-        {itinerary && <ItineraryView r={itinerary} />}
+        {itinerary && <ItineraryView r={itinerary} weatherComplete={weatherComplete} />}
         {itinerary && (
           <div className="flex justify-end">
             <Button variant="accent" size="lg" onClick={() => applyItinerary(itineraryToItems(itinerary), itinerary.itinerary)} disabled={loading}>
@@ -117,13 +120,13 @@ const TIMELINE_SLOT = {
   EVENING: { Icon: Moon, dot: 'bg-indigo-500/15 text-indigo-300 ring-indigo-400/25' },
 } as const;
 
-function ItineraryView({ r }: { r: ItineraryResponse }) {
+function ItineraryView({ r, weatherComplete }: { r: ItineraryResponse; weatherComplete?: boolean }) {
   const it = r.itinerary;
   const last = it.days.length;
   return (
     <div className="grid gap-5">
       {it.summary && <p className="max-w-3xl text-pretty leading-relaxed text-foreground/90">{it.summary}</p>}
-      <Warnings items={r.warnings} />
+      <Warnings items={weatherComplete ? r.warnings.filter((w) => !WEATHER_WARNING.test(w)) : r.warnings} />
 
       <div className="rounded-2xl border border-primary/15 bg-gradient-to-br from-secondary/70 via-background to-card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

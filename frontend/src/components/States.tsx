@@ -58,6 +58,9 @@ export function CardsSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
+/** Cảnh báo thời tiết của SuggestService; ẩn đi khi trình duyệt đã lấy bù đủ dự báo. */
+export const WEATHER_WARNING = /^(Chưa lấy được dự báo thời tiết|Thời tiết chỉ dự báo được)/;
+
 export function Warnings({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (

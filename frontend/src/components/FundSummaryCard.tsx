@@ -43,7 +43,9 @@ export function FundSummaryCard({
             <p className="flex items-center gap-1.5 text-sm font-semibold">
               <Scale className="size-4 text-primary" aria-hidden /> Dự toán vs. Thực chi
             </p>
-            {diff > 0 ? (
+            {estimatedTotal === 0 ? (
+              <Badge variant="outline">Chưa có dự toán</Badge>
+            ) : diff > 0 ? (
               <Badge variant="warn">Vượt {vnd(diff)}</Badge>
             ) : diff < 0 ? (
               <Badge>Tiết kiệm {vnd(-diff)}</Badge>
@@ -59,7 +61,7 @@ export function FundSummaryCard({
               </div>
               <div className="rounded-xl border border-white/10 bg-card px-3 py-2.5">
                 <p className="text-[11px] font-medium text-slate-400">Thực chi</p>
-                <p className={cn('mt-0.5 font-display text-base font-bold', diff > 0 ? 'text-destructive' : 'text-primary')}>
+                <p className={cn('mt-0.5 font-display text-base font-bold', estimatedTotal > 0 && diff > 0 ? 'text-destructive' : 'text-primary')}>
                   {vnd(actualSpent)}
                 </p>
               </div>
