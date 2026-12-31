@@ -63,12 +63,19 @@ public class DestinationCacheStore {
     public void upsert(DestinationData data, Instant now) {
         DestinationCacheEntity row = cacheRepo.findByCacheKey(data.key())
                 .orElseGet(() -> new DestinationCacheEntity(data.key(), data.displayName(), data.lat(), data.lon(), now));
-        JsonNode versions = mapper.valueToTree(Map.of(
+        row.refresh(data.displayName(), mapper.valueToTree(data), sourceVersions(data), now);
+        cacheRepo.save(row);
+    }
+
+    /** Chỉ đánh dấu phiên bản ảnh bìa hiện hành khi thực sự lưu được ảnh bìa đã chuẩn hóa. */
+    JsonNode sourceVersions(DestinationData data) {
+        int coverVersion = (data.cover() != null && Integer.valueOf(CoverImage.CURRENT_VERSION).equals(data.cover().version()))
+                ? COVER_VERSION
+                : 0;
+        return mapper.valueToTree(Map.of(
                 "geoapify", GEOAPIFY_VERSION,
                 "schema", DestinationData.SCHEMA_VERSION,
-                "cover", COVER_VERSION));
-        row.refresh(data.displayName(), mapper.valueToTree(data), versions, now);
-        cacheRepo.save(row);
+                "cover", coverVersion));
     }
 
     /** Kiểm tra bản ghi cache đã được làm mới ảnh bìa theo phiên bản chuẩn hóa hiện tại chưa. */

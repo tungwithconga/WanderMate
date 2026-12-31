@@ -50,6 +50,8 @@ import java.util.function.Supplier;
 public class DestinationService implements DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(DestinationService.class);
+    private static final Duration COVER_RETRY_COOLDOWN = Duration.ofMinutes(10);
+    private static final int MAX_COVER_RETRY_ENTRIES = 200;
 
     private final GeocodingClient geocoding;
     private final PlacesClient places;
@@ -60,6 +62,7 @@ public class DestinationService implements DisposableBean {
     private final Duration ttl;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final ConcurrentHashMap<String, CompletableFuture<DestinationLoad>> inFlight = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Instant> coverRetryAfter = new ConcurrentHashMap<>();
 
     @Autowired
     public DestinationService(GeocodingClient geocoding, PlacesClient places, CoverImageClient covers,
@@ -127,31 +130,37 @@ public class DestinationService implements DisposableBean {
     }
 
     /**
-     * Nếu bản ghi cache còn hạn nhưng lưu ảnh bìa cũ (thiếu cờ phiên bản chuẩn hóa) hoặc tên hành chính dài,
-     * chỉ làm mới ảnh bìa + displayName (không gọi lại Geoapify, 0 credit) rồi lưu cập nhật vào cache.
+     * Nếu bản ghi cache còn hạn nhưng thiếu ảnh bìa, lưu ảnh bìa cũ (thiếu cờ phiên bản chuẩn hóa)
+     * hoặc tên hành chính dài, chỉ làm mới ảnh bìa + displayName (không gọi lại Geoapify, 0 credit).
+     * Khi Unsplash trả rỗng, giữ nguyên ảnh cũ (không xóa về null) và tạm hoãn thử lại theo cooldown.
      */
     private DestinationData refreshCoverIfNeeded(DestinationCacheEntity row, DestinationData data,
                                                  GeoResult geo, Optional<VnDestination> vn) {
         if (data.demo()) return data;
         String targetName = geo.displayName() != null && !geo.displayName().isBlank() ? geo.displayName() : data.displayName();
         boolean nameChanged = !Objects.equals(data.displayName(), targetName);
-        boolean coverOutdated = !DestinationCacheStore.isCoverCurrent(row)
-                || (data.cover() != null && !Integer.valueOf(CoverImage.CURRENT_VERSION).equals(data.cover().version()));
+        boolean coverMissing = data.cover() == null;
+        boolean coverOutdated = coverMissing
+                || !DestinationCacheStore.isCoverCurrent(row)
+                || !Integer.valueOf(CoverImage.CURRENT_VERSION).equals(data.cover().version());
         if (!nameChanged && !coverOutdated) return data;
 
         CoverImage nextCover = data.cover();
         boolean shouldPersist = nameChanged;
-        if (coverOutdated) {
-            if (!covers.isEnabled()) {
-                shouldPersist = true;
-            } else {
+        if (coverOutdated && covers.isEnabled()) {
+            Instant now = clock.instant();
+            Instant retryAt = coverRetryAfter.get(data.key());
+            if (retryAt == null || !now.isBefore(retryAt)) {
                 Optional<CoverImage> fetched = fetchCover(targetName, vn);
                 if (fetched.isPresent()) {
                     nextCover = fetched.get();
+                    coverRetryAfter.remove(data.key());
                     shouldPersist = true;
-                } else if (vn.isPresent() && data.cover() != null && data.cover().version() == null) {
-                    // Ảnh cũ chưa chuẩn hóa có thể sai vùng; không giữ lại khi ảnh mới không khớp
-                    nextCover = null;
+                } else {
+                    if (coverRetryAfter.size() >= MAX_COVER_RETRY_ENTRIES) coverRetryAfter.clear();
+                    coverRetryAfter.put(data.key(), now.plus(COVER_RETRY_COOLDOWN));
+                    log.warn("Chưa lấy được ảnh bìa chuẩn hóa cho {} ({}), giữ ảnh cũ và thử lại sau {} phút",
+                            data.key(), targetName, COVER_RETRY_COOLDOWN.toMinutes());
                 }
             }
         }
@@ -226,7 +235,14 @@ public class DestinationService implements DisposableBean {
     private Optional<CoverImage> fetchCover(String displayName, Optional<VnDestination> vn) {
         if (vn.isPresent()) {
             VnDestination dest = vn.get();
-            return covers.find(dest.unsplashQuery(), dest.excludeKeywords());
+            Optional<CoverImage> primary = covers.find(dest.unsplashQuery(), dest.excludeKeywords());
+            if (primary.isPresent()) return primary;
+            String fallbackQuery = Texts.fold(dest.displayName()).trim();
+            if (!fallbackQuery.isEmpty() && !fallbackQuery.equalsIgnoreCase(dest.unsplashQuery().trim())) {
+                log.info("Ảnh bìa truy vấn chi tiết rỗng cho {}, thử lại với \"{}\"", dest.key(), fallbackQuery);
+                return covers.find(fallbackQuery, dest.excludeKeywords());
+            }
+            return Optional.empty();
         }
         return covers.find(displayName);
     }

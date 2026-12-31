@@ -47,7 +47,17 @@ public class UnsplashClient implements CoverImageClient {
                             .build())
                     .retrieve()
                     .body(JsonNode.class);
-            return selectPhoto(res, excludeKeywords);
+            Optional<CoverImage> chosen = selectPhoto(res, excludeKeywords);
+            if (chosen.isEmpty()) {
+                int rawCount = res == null ? 0 : res.path("results").size();
+                if (rawCount == 0) {
+                    log.warn("Unsplash không có kết quả cho query=\"{}\"", effectiveQuery);
+                } else {
+                    log.warn("Unsplash loại toàn bộ {}/{} ảnh do excludeKeywords cho query=\"{}\"",
+                            rawCount, rawCount, effectiveQuery);
+                }
+            }
+            return chosen;
         } catch (RestClientException e) {
             log.warn("Unsplash lỗi, bỏ qua ảnh bìa: {}", e.getMessage());
             return Optional.empty();
