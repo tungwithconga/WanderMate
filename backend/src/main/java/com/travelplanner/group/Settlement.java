@@ -41,6 +41,18 @@ public final class Settlement {
         for (Expense e : expenses) {
             if (e.amount() <= 0 || e.split().isEmpty()) continue;
             ExpenseType type = e.type() == null ? ExpenseType.EXPENSE : e.type();
+            if (type == ExpenseType.SETTLEMENT) {
+                if (e.split().size() != 1) {
+                    throw new IllegalArgumentException("Khoản chuyển tiền phải có đúng một người nhận");
+                }
+                String receiver = e.split().get(0);
+                if (e.paidBy() != null && e.paidBy().equalsIgnoreCase(receiver)) {
+                    throw new IllegalArgumentException("Người chuyển và người nhận không được trùng nhau");
+                }
+                acc.computeIfAbsent(e.paidBy(), k -> new long[2])[0] += e.amount();
+                acc.computeIfAbsent(receiver, k -> new long[2])[0] -= e.amount();
+                continue;
+            }
             if (type == ExpenseType.FUND_CONTRIBUTION) {
                 fundCollected += e.amount();
                 String holder = e.split().get(0);

@@ -20,7 +20,7 @@ Việc cần làm và ai nhận nằm ở `docs/VIEC_CAN_LAM.md`. Đọc file đ
 Đổi DTO của backend: merge backend trước, sau đó frontend mới sửa `frontend/src/types/api.ts`.
 
 ## Kiểm tra bắt buộc
-- Backend: `cd backend && mvn test` (bật Docker để chạy cả `DestinationCacheIT`)
+- Backend: `cd backend && mvn clean test "-Dtest=*Test,*IT" -Dapi.version=1.44` (bật Docker để chạy cả `DestinationCacheIT`)
 - Frontend: `cd frontend && npm run lint && npm run build`
 - Sửa giao diện: xem lại ở 360px, 480px và 1280px, không được tràn ngang.
 
