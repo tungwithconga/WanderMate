@@ -6,7 +6,7 @@ Trạng thái: Chờ → Đang làm (ghi tên nhánh) → Chờ duyệt (ghi lin
 |---|---|---|---|
 | 1 | Áp bản vá tràn ngang trên điện thoại (`fix-mobile.patch`) | Antigravity | Xong |
 | 2 | Thời tiết không hiện trên bản thật | Antigravity | Xong |
-| 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Đang làm (`feat/settlement-backend`) |
+| 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Chờ duyệt (https://github.com/tungwithconga/WanderMate/pull/6) |
 | 4 | Đánh dấu "đã chuyển tiền" – giao diện | Claude | Chờ việc 3 |
 | 5 | Dữ liệu điểm nổi bật cho 6 điểm đến | Claude | Chờ |
 | 6 | Trộn điểm nổi bật vào kết quả tìm kiếm | Antigravity | Chờ việc 5 |
