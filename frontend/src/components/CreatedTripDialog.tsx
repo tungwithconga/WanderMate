@@ -54,7 +54,7 @@ export function CreatedTripDialog({
         </div>
         {created && (
           <>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="share-link">Liên kết chia sẻ công khai cho nhóm</Label>
               <div className="flex gap-2">
                 <Input id="share-link" readOnly value={link} onFocus={(e) => e.target.select()} />
@@ -62,7 +62,7 @@ export function CreatedTripDialog({
                   <Copy /> Link
                 </Button>
               </div>
-              <Button variant="soft" className="w-full" onClick={() => copyText(inviteMsg, 'tin nhắn mời nhóm')}>
+              <Button variant="soft" className="h-auto min-h-10 w-full whitespace-normal py-2" onClick={() => copyText(inviteMsg, 'tin nhắn mời nhóm')}>
                 <Send /> Sao chép tin nhắn mời nhóm (không kèm mã sửa)
               </Button>
             </div>
@@ -83,7 +83,9 @@ export function CreatedTripDialog({
 
             <p className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Mã sửa chỉ hiện <strong>một lần duy nhất</strong> và máy chủ không lưu bản gốc. Hãy lưu lại ngay trước khi đóng hộp thoại này!
+              <span>
+                Mã sửa chỉ hiện <strong>một lần duy nhất</strong> và máy chủ không lưu bản gốc. Hãy lưu lại ngay trước khi đóng hộp thoại này!
+              </span>
             </p>
 
             <div className="flex flex-wrap justify-end gap-2">

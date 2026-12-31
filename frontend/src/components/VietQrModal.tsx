@@ -164,7 +164,7 @@ export function VietQrModal({
 
           <p className="flex items-start gap-2 rounded-xl border border-sky-400/25 bg-sky-500/10 p-2.5 text-xs text-sky-200">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Thông tin STK chỉ lưu trên máy đang thao tác, không lưu lên máy chủ và không lộ ra link chia sẻ công khai <code className="font-mono">/s/…</code>.
+            <span>Số tài khoản chỉ lưu trên máy này, không gửi lên máy chủ của WanderMate và không có trong link chia sẻ.</span>
           </p>
 
           {qrUrl && online && !imgError ? (

@@ -412,6 +412,9 @@ function CostDrawer({
   );
 }
 
+/** Có mục nhưng chưa mục nào có giá: hiện "Chưa có giá" thay vì 0 ₫. */
+const noPriceYet = (c: TripView['cost']) => c.total === 0 && c.missingPrice > 0;
+
 export function CostSummaryBlock({ trip, title }: { trip: TripView; title?: boolean }) {
   const c = trip.cost;
   const optionCount = c.optionCount ?? 0;
@@ -428,8 +431,10 @@ export function CostSummaryBlock({ trip, title }: { trip: TripView; title?: bool
       )}
       <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/60 via-secondary/50 to-card p-4 sm:p-5">
         <p className="text-xs font-semibold text-emerald-200">Tổng chi phí dự kiến (đã chốt & đã đi)</p>
-        <p className="mt-1 font-display text-[1.75rem] font-bold leading-9 text-white tabular-nums">{vnd(c.total)}</p>
-        <p className="mt-1 text-sm font-semibold text-primary tabular-nums">{vnd(c.perPerson)} / người ({c.people} người)</p>
+        <p className="mt-1 font-display text-[1.75rem] font-bold leading-9 text-white tabular-nums">{noPriceYet(c) ? 'Chưa có giá' : vnd(c.total)}</p>
+        <p className="mt-1 text-sm font-semibold text-primary tabular-nums">
+          {noPriceYet(c) ? 'Nhập đơn giá cho từng mục để tính tổng' : `${vnd(c.perPerson)} / người (${c.people} người)`}
+        </p>
       </div>
       {(optionCount > 0 || skippedCount > 0) && (
         <div className="flex flex-wrap gap-1.5 text-xs">
@@ -478,11 +483,11 @@ export function CartButton() {
       <Wallet className="!size-5 shrink-0" />
       <span className="grid min-w-0 text-left leading-tight">
         <span className="truncate text-sm font-bold">
-          {trip ? `${vnd(trip.cost.total)}` : 'Chi phí chuyến đi'}
+          {!trip ? 'Chi phí chuyến đi' : noPriceYet(trip.cost) ? 'Chưa có giá' : vnd(trip.cost.total)}
         </span>
         {trip && (
           <span className="truncate text-[11px] font-medium tabular-nums opacity-90">
-            {trip.items.length} mục · ≈ {vnd(trip.cost.perPerson)}/người
+            {trip.items.length} mục{!noPriceYet(trip.cost) && ` · ≈ ${vnd(trip.cost.perPerson)}/người`}
           </span>
         )}
       </span>
