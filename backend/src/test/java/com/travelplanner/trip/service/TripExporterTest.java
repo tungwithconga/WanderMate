@@ -67,4 +67,20 @@ class TripExporterTest {
         assertTrue(csv.contains("Tổng thực chi (không tính đóng quỹ),,,,200000"));
         assertTrue(csv.contains("Chênh lệch (Thực chi - Dự toán),,,,50000"));
     }
+
+    @Test
+    void settlementNotCountedInActualSpentInCsv() {
+        var expenses = List.of(
+                new ExpenseView(UUID.randomUUID(), "Ăn tối", 200_000L, "An", List.of("An", "Bình"),
+                        ExpenseType.EXPENSE, null, Instant.now()),
+                new ExpenseView(UUID.randomUUID(), "Đóng quỹ đợt 1", 500_000L, "Bình", List.of("An"),
+                        ExpenseType.FUND_CONTRIBUTION, null, Instant.now()),
+                new ExpenseView(UUID.randomUUID(), "Bình chuyển trả An", 100_000L, "Bình", List.of("An"),
+                        ExpenseType.SETTLEMENT, null, Instant.now()));
+        String csv = TripExporter.csv(trip(), expenses);
+        assertTrue(csv.contains("Chuyển tiền thanh toán"));
+        assertTrue(csv.contains("Người nhận: An"));
+        assertTrue(csv.contains("Tổng thực chi (không tính đóng quỹ),,,,200000"));
+        assertTrue(csv.contains("Chênh lệch (Thực chi - Dự toán),,,,50000"));
+    }
 }

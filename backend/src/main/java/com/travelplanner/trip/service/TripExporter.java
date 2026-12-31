@@ -84,11 +84,13 @@ public final class TripExporter {
             long actualSpent = 0;
             for (ExpenseView e : expenses) {
                 ExpenseType et = e.expenseType() == null ? ExpenseType.EXPENSE : e.expenseType();
-                if (et != ExpenseType.FUND_CONTRIBUTION) actualSpent += e.amountVnd();
+                if (et == ExpenseType.EXPENSE || et == ExpenseType.FUND_EXPENSE) actualSpent += e.amountVnd();
                 String splitText = e.splitAmong() == null ? "" : String.join("; ", e.splitAmong());
-                String note = et == ExpenseType.FUND_CONTRIBUTION
-                        ? "Thủ quỹ: " + splitText
-                        : "Chia: " + splitText;
+                String note = switch (et) {
+                    case FUND_CONTRIBUTION -> "Thủ quỹ: " + splitText;
+                    case SETTLEMENT -> "Người nhận: " + splitText;
+                    default -> "Chia: " + splitText;
+                };
                 sb.append("Thực chi,,,")
                         .append(expenseTypeLabel(et)).append(',')
                         .append(et.name()).append(',')
@@ -107,6 +109,7 @@ public final class TripExporter {
         return switch (t) {
             case FUND_CONTRIBUTION -> "Đóng quỹ chung";
             case FUND_EXPENSE -> "Chi từ quỹ chung";
+            case SETTLEMENT -> "Chuyển tiền thanh toán";
             default -> "Chi cá nhân ứng";
         };
     }

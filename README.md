@@ -111,7 +111,7 @@ npm run dev                       # http://localhost:5173
 
 Chạy cả bộ bằng Docker (giới hạn 512 MB như Render): `docker compose --profile full up --build` → http://localhost:3000.
 
-Kiểm tra: `cd backend && mvn test` (test tích hợp `DestinationCacheIT` cần Docker, không có thì tự bỏ qua); `cd frontend && npm run lint && npm run build`.
+Kiểm tra: `cd backend && mvn clean test "-Dtest=*Test,*IT" -Dapi.version=1.44` (test tích hợp `DestinationCacheIT` cần Docker, không có thì tự bỏ qua); `cd frontend && npm run lint && npm run build`.
 
 ## 5. Triển khai miễn phí
 

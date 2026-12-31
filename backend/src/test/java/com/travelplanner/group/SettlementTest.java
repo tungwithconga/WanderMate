@@ -1,11 +1,28 @@
 package com.travelplanner.group;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.travelplanner.ai.AiJson;
+import com.travelplanner.destination.dto.BudgetLevel;
+import com.travelplanner.group.GroupDtos.AddExpenseRequest;
+import com.travelplanner.trip.entity.Trip;
+import com.travelplanner.trip.repository.TripItemRepository;
+import com.travelplanner.trip.service.TripService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class SettlementTest {
 
@@ -100,5 +117,92 @@ class SettlementTest {
         assertTrue(r.transfers().size() <= 2);
         long chiPays = r.transfers().stream().filter(t -> t.from().equals("Chi")).mapToLong(Settlement.Transfer::amount).sum();
         assertEquals(-r.balances().get(2).net(), chiPays);
+    }
+
+    @Test
+    void danhDauDaChuyenDuTienKhongConAiNoVaTongChiKhongDoi() {
+        // B trả 600k cho [A, B] -> A nợ B 300k; sau đó A chuyển 300k cho B
+        var r = Settlement.compute(List.of("A", "B"), List.of(
+                new Settlement.Expense(600_000, "B", List.of("A", "B"), ExpenseType.EXPENSE),
+                new Settlement.Expense(300_000, "A", List.of("B"), ExpenseType.SETTLEMENT)));
+
+        assertTrue(r.transfers().isEmpty());
+        assertEquals(0L, r.balances().get(0).net());
+        assertEquals(0L, r.balances().get(1).net());
+        assertEquals(600_000L, r.total());
+        assertEquals(0L, r.fund().collected());
+        assertEquals(0L, r.fund().spent());
+        assertEquals(0L, r.fund().balance());
+    }
+
+    @Test
+    void chuyenMotPhanConNoPhanConLai() {
+        // B trả 600k cho [A, B] -> A nợ B 300k; A chuyển trước 100k -> còn nợ 200k
+        var r = Settlement.compute(List.of("A", "B"), List.of(
+                new Settlement.Expense(600_000, "B", List.of("A", "B"), ExpenseType.EXPENSE),
+                new Settlement.Expense(100_000, "A", List.of("B"), ExpenseType.SETTLEMENT)));
+
+        assertEquals(1, r.transfers().size());
+        assertEquals("A", r.transfers().get(0).from());
+        assertEquals("B", r.transfers().get(0).to());
+        assertEquals(200_000L, r.transfers().get(0).amount());
+        assertEquals(600_000L, r.total());
+    }
+
+    @Test
+    void nguoiChuyenTrungNguoiNhanHoacSaiNguoiNhanBaoLoi() {
+        // Settlement.compute: trùng người (không phân biệt hoa thường) hoặc sai số người nhận
+        assertThrows(IllegalArgumentException.class, () -> Settlement.compute(List.of("An", "Bình"), List.of(
+                new Settlement.Expense(100_000, "An", List.of("an"), ExpenseType.SETTLEMENT))));
+        assertThrows(IllegalArgumentException.class, () -> Settlement.compute(List.of("An", "Bình", "Chi"), List.of(
+                new Settlement.Expense(100_000, "An", List.of("Bình", "Chi"), ExpenseType.SETTLEMENT))));
+
+        // GroupService.addExpense validation & lưu hợp lệ
+        Instant now = Instant.parse("2026-12-31T06:00:00Z");
+        TripService trips = mock(TripService.class);
+        TripItemRepository items = mock(TripItemRepository.class);
+        MemberRepository members = mock(MemberRepository.class);
+        ExpenseRepository expenses = mock(ExpenseRepository.class);
+        VoteRepository votes = mock(VoteRepository.class);
+        ChecklistRepository checklist = mock(ChecklistRepository.class);
+        AiJson ai = mock(AiJson.class);
+
+        Trip trip = new Trip("Đà Lạt", "k", "Đà Lạt", LocalDate.of(2027, 1, 10), 2, 3,
+                BudgetLevel.TRUNG_BINH, "", "t".repeat(32), "hash", now);
+        when(trips.requireEditor("tok", "123456")).thenReturn(trip);
+        when(expenses.countByTripId(trip.getId())).thenReturn(0L);
+        when(members.findByTripIdOrderByCreatedAtAsc(trip.getId())).thenReturn(List.of(
+                new TripMember(trip.getId(), "An", now),
+                new TripMember(trip.getId(), "Bình", now),
+                new TripMember(trip.getId(), "Chi", now)));
+        when(expenses.findByTripIdOrderByCreatedAtAsc(trip.getId())).thenReturn(List.of());
+        when(votes.findByTripIdOrderByCreatedAtAsc(trip.getId())).thenReturn(List.of());
+        when(checklist.findByTripIdOrderByCreatedAtAsc(trip.getId())).thenReturn(List.of());
+
+        GroupService gs = new GroupService(trips, items, members, expenses, votes, checklist,
+                ai, new ObjectMapper(), Clock.fixed(now, ZoneOffset.UTC));
+
+        // a) Trùng người chuyển / người nhận (khác hoa thường)
+        assertThrows(IllegalArgumentException.class, () -> gs.addExpense("tok", "123456",
+                new AddExpenseRequest("Chuyển lại", 300_000L, "An", List.of("an"), ExpenseType.SETTLEMENT, null)));
+        // b) Thiếu người nhận (null / rỗng)
+        assertThrows(IllegalArgumentException.class, () -> gs.addExpense("tok", "123456",
+                new AddExpenseRequest("Chuyển lại", 300_000L, "An", null, ExpenseType.SETTLEMENT, null)));
+        assertThrows(IllegalArgumentException.class, () -> gs.addExpense("tok", "123456",
+                new AddExpenseRequest("Chuyển lại", 300_000L, "An", List.of(), ExpenseType.SETTLEMENT, null)));
+        // c) Nhiều hơn 1 người nhận
+        assertThrows(IllegalArgumentException.class, () -> gs.addExpense("tok", "123456",
+                new AddExpenseRequest("Chuyển lại", 300_000L, "An", List.of("Bình", "Chi"), ExpenseType.SETTLEMENT, null)));
+
+        // Hợp lệ: An chuyển 300k cho Bình
+        gs.addExpense("tok", "123456",
+                new AddExpenseRequest("An trả Bình", 300_000L, "An", List.of("Bình"), ExpenseType.SETTLEMENT, null));
+        ArgumentCaptor<TripExpense> captor = ArgumentCaptor.forClass(TripExpense.class);
+        verify(expenses).save(captor.capture());
+        TripExpense saved = captor.getValue();
+        assertEquals(ExpenseType.SETTLEMENT, saved.getExpenseType());
+        assertEquals("An", saved.getPaidBy());
+        assertEquals(List.of("Bình"), saved.getSplit());
+        assertNull(saved.getTripItemId());
     }
 }

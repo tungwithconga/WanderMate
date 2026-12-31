@@ -112,7 +112,18 @@ public class GroupService {
         }
         String payer = match(names, r.paidBy());
         List<String> split;
-        if (type == ExpenseType.FUND_CONTRIBUTION) {
+        UUID tripItemId = r.tripItemId();
+        if (type == ExpenseType.SETTLEMENT) {
+            if (r.splitAmong() == null || r.splitAmong().size() != 1) {
+                throw new IllegalArgumentException("Khoản chuyển tiền phải chọn đúng một người nhận");
+            }
+            String receiver = match(names, r.splitAmong().get(0));
+            if (payer.equalsIgnoreCase(receiver)) {
+                throw new IllegalArgumentException("Người chuyển và người nhận không được trùng nhau");
+            }
+            split = List.of(receiver);
+            tripItemId = null;
+        } else if (type == ExpenseType.FUND_CONTRIBUTION) {
             String holder = (r.splitAmong() == null || r.splitAmong().isEmpty())
                     ? names.get(0)
                     : match(names, r.splitAmong().get(0));
@@ -124,7 +135,7 @@ public class GroupService {
             for (String s : r.splitAmong()) set.add(match(names, s));
             split = List.copyOf(set);
         }
-        expenses.save(new TripExpense(t.getId(), r.title().strip(), r.amountVnd(), payer, split, type, r.tripItemId(), clock.instant()));
+        expenses.save(new TripExpense(t.getId(), r.title().strip(), r.amountVnd(), payer, split, type, tripItemId, clock.instant()));
         return toView(t.getId());
     }
 

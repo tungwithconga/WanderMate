@@ -6,7 +6,7 @@ Trạng thái: Chờ → Đang làm (ghi tên nhánh) → Chờ duyệt (ghi lin
 |---|---|---|---|
 | 1 | Áp bản vá tràn ngang trên điện thoại (`fix-mobile.patch`) | Antigravity | Xong |
 | 2 | Thời tiết không hiện trên bản thật | Antigravity | Xong |
-| 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Chờ |
+| 3 | Đánh dấu "đã chuyển tiền" – backend | Antigravity | Đang làm (`feat/settlement-backend`) |
 | 4 | Đánh dấu "đã chuyển tiền" – giao diện | Claude | Chờ việc 3 |
 | 5 | Dữ liệu điểm nổi bật cho 6 điểm đến | Claude | Chờ |
 | 6 | Trộn điểm nổi bật vào kết quả tìm kiếm | Antigravity | Chờ việc 5 |
@@ -50,3 +50,4 @@ Ghi: ngày – ai – nội dung.
 - 30/12/2026 – Antigravity – PR #1 đã merge (việc #1 → Xong). Trên nhánh `chore/ci-destination-cache-it`, cập nhật `.github/workflows/ci.yml` sang `mvn -B test -Dtest='*Test,*IT' -Dapi.version=1.44` vì `mvn -B test` mặc định không chạy `*IT` (log CI cũ chỉ chạy 69 unit test, không có `DestinationCacheIT`).
 - 30/12/2026 – Antigravity – Áp `fix-weather.patch` trên nhánh `fix/weather-browser-fallback` (trình duyệt tự lấy bù dự báo Open-Meteo khi backend Render không gọi được Open-Meteo), cập nhật trạng thái việc #2 sang Chờ duyệt.
 - 31/12/2026 – Antigravity – PR #3 đã merge (việc #2 → Xong). Áp `fix-hop-thoai-chi-phi.patch` trên nhánh `fix/dialog-cost`.
+- 31/12/2026 – Antigravity – Việc #3 (`feat/settlement-backend`): thêm `ExpenseType.SETTLEMENT` (`paidBy` = người chuyển, `splitAmong` = đúng 1 người nhận, khác người chuyển), migration `V6__settlement_expense_type.sql`, loại khỏi tổng thực chi/quỹ chung/CSV `actualSpent`, gắn `tripItemId = null`. Sau khi merge backend, Claude làm việc #4 (`frontend/`). Đồng thời cập nhật lệnh test backend trong `AGENTS.md` và `README.md` thành `mvn clean test "-Dtest=*Test,*IT" -Dapi.version=1.44`.
