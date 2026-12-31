@@ -34,6 +34,7 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -179,5 +180,166 @@ class VnDestinationCatalogTest {
         } finally {
             service.destroy();
         }
+    }
+
+    @Test
+    void daLatFallsBackToSimplerQueryWhenNarrowQueryReturnsEmpty() {
+        Instant now = Instant.parse("2026-12-31T05:00:00Z");
+        GeocodingClient geocoding = mock(GeocodingClient.class);
+        PlacesClient places = mock(PlacesClient.class);
+        CoverImageClient covers = mock(CoverImageClient.class);
+        DestinationCacheStore store = mock(DestinationCacheStore.class);
+        AppProperties props = new AppProperties(List.of(), null, null, null,
+                new AppProperties.Cache(14, 14, 3), null, null, null);
+        DestinationService service = new DestinationService(
+                geocoding, places, covers, store, catalog, Clock.fixed(now, ZoneOffset.UTC), props);
+
+        try {
+            GeoResult geo = new GeoResult("place-dl", "Đà Lạt", 11.94, 108.45, "vn");
+            when(store.findAlias("dalat")).thenReturn(Optional.of(geo));
+            when(store.find("place-dl")).thenReturn(Optional.empty());
+            when(places.search(any(), anyDouble(), anyDouble())).thenReturn(List.of());
+
+            VnDestination dl = catalog.match("Đà Lạt").orElseThrow();
+            CoverImage fallbackCover = new CoverImage(
+                    "https://images.unsplash.com/dalat-fallback", "Author", "https://unsplash.com/@a",
+                    "unsplash", CoverImage.CURRENT_VERSION);
+            when(covers.find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()))).thenReturn(Optional.empty());
+            when(covers.find(eq("da lat"), eq(dl.excludeKeywords()))).thenReturn(Optional.of(fallbackCover));
+
+            DestinationLoad load = service.search("Đà Lạt");
+
+            assertNotNull(load.data().cover());
+            assertEquals("https://images.unsplash.com/dalat-fallback", load.data().cover().url());
+            verify(covers).find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()));
+            verify(covers).find(eq("da lat"), eq(dl.excludeKeywords()));
+        } finally {
+            service.destroy();
+        }
+    }
+
+    @Test
+    void cachedDaLatWithNullCoverRetriesEvenWhenCoverVersionIsCurrent() {
+        Instant now = Instant.parse("2026-12-31T05:00:00Z");
+        GeocodingClient geocoding = mock(GeocodingClient.class);
+        PlacesClient places = mock(PlacesClient.class);
+        CoverImageClient covers = mock(CoverImageClient.class);
+        DestinationCacheStore store = mock(DestinationCacheStore.class);
+        AppProperties props = new AppProperties(List.of(), null, null, null,
+                new AppProperties.Cache(14, 14, 3), null, null, null);
+        DestinationService service = new DestinationService(
+                geocoding, places, covers, store, catalog, Clock.fixed(now, ZoneOffset.UTC), props);
+
+        try {
+            GeoResult geo = new GeoResult("place-dl", "Đà Lạt", 11.94, 108.45, "vn");
+            when(store.findAlias("dalat")).thenReturn(Optional.of(geo));
+
+            DestinationCacheEntity entity = new DestinationCacheEntity(
+                    "place-dl", "Đà Lạt", 11.94, 108.45, now.minus(Duration.ofDays(1)));
+            JsonNode currentVersions = mapper.valueToTree(Map.of("geoapify", "v2", "schema", 1, "cover", CoverImage.CURRENT_VERSION));
+            entity.refresh("Đà Lạt", null, currentVersions, now.minus(Duration.ofDays(1)));
+
+            DestinationData cachedNoCover = new DestinationData(DestinationData.SCHEMA_VERSION, "place-dl",
+                    "Đà Lạt", 11.94, 108.45, Map.of(PlaceCategory.SPOT, List.of()), null, false, now.minus(Duration.ofDays(1)));
+
+            when(store.find("place-dl")).thenReturn(Optional.of(entity));
+            when(store.read(entity)).thenReturn(Optional.of(cachedNoCover));
+            when(covers.isEnabled()).thenReturn(true);
+
+            VnDestination dl = catalog.match("Đà Lạt").orElseThrow();
+            CoverImage fixed = new CoverImage(
+                    "https://images.unsplash.com/dalat-new", "Author", "https://unsplash.com/@a",
+                    "unsplash", CoverImage.CURRENT_VERSION);
+            when(covers.find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()))).thenReturn(Optional.of(fixed));
+
+            DestinationLoad load = service.search("Đà Lạt");
+
+            assertEquals(CacheStatus.HIT, load.status());
+            assertNotNull(load.data().cover());
+            assertEquals("https://images.unsplash.com/dalat-new", load.data().cover().url());
+            verify(places, never()).search(any(), anyDouble(), anyDouble());
+            verify(store).upsert(any(), eq(entity.getUpdatedAt()));
+        } finally {
+            service.destroy();
+        }
+    }
+
+    @Test
+    void refreshCoverKeepsOldCoverWhenUnsplashEmptyAndObeysRetryCooldown() {
+        Instant[] nowRef = {Instant.parse("2026-12-31T05:00:00Z")};
+        Clock mutableClock = new Clock() {
+            @Override public ZoneOffset getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+            @Override public Instant instant() { return nowRef[0]; }
+        };
+        GeocodingClient geocoding = mock(GeocodingClient.class);
+        PlacesClient places = mock(PlacesClient.class);
+        CoverImageClient covers = mock(CoverImageClient.class);
+        DestinationCacheStore store = mock(DestinationCacheStore.class);
+        AppProperties props = new AppProperties(List.of(), null, null, null,
+                new AppProperties.Cache(14, 14, 3), null, null, null);
+        DestinationService service = new DestinationService(
+                geocoding, places, covers, store, catalog, mutableClock, props);
+
+        try {
+            GeoResult geo = new GeoResult("place-dl", "Thành phố Đà Lạt", 11.94, 108.45, "vn");
+            when(store.findAlias("dalat")).thenReturn(Optional.of(geo));
+
+            DestinationCacheEntity entity = new DestinationCacheEntity(
+                    "place-dl", "Thành phố Đà Lạt", 11.94, 108.45, nowRef[0].minus(Duration.ofDays(1)));
+            JsonNode oldVersions = mapper.valueToTree(Map.of("geoapify", "v2", "schema", 1));
+            entity.refresh("Thành phố Đà Lạt", null, oldVersions, nowRef[0].minus(Duration.ofDays(1)));
+
+            CoverImage oldCover = new CoverImage(
+                    "https://images.unsplash.com/old-dalat", "Old", "https://unsplash.com/@old", "unsplash", null);
+            DestinationData oldData = new DestinationData(DestinationData.SCHEMA_VERSION, "place-dl",
+                    "Thành phố Đà Lạt", 11.94, 108.45, Map.of(PlaceCategory.SPOT, List.of()), oldCover, false, nowRef[0].minus(Duration.ofDays(1)));
+
+            when(store.find("place-dl")).thenReturn(Optional.of(entity));
+            when(store.read(entity)).thenReturn(Optional.of(oldData));
+            when(covers.isEnabled()).thenReturn(true);
+
+            VnDestination dl = catalog.match("Đà Lạt").orElseThrow();
+            when(covers.find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()))).thenReturn(Optional.empty());
+            when(covers.find(eq("da lat"), eq(dl.excludeKeywords()))).thenReturn(Optional.empty());
+
+            DestinationLoad first = service.search("Đà Lạt");
+            assertEquals("Đà Lạt", first.data().displayName());
+            assertNotNull(first.data().cover(), "Must not wipe existing cover to null when Unsplash returns empty");
+            assertEquals("https://images.unsplash.com/old-dalat", first.data().cover().url());
+            verify(covers, times(1)).find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()));
+
+            // Immediate retry within cooldown should NOT call Unsplash again
+            nowRef[0] = nowRef[0].plus(Duration.ofMinutes(2));
+            service.search("Đà Lạt");
+            verify(covers, times(1)).find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()));
+
+            // After cooldown (10 min), retry calls Unsplash again
+            nowRef[0] = nowRef[0].plus(Duration.ofMinutes(10));
+            service.search("Đà Lạt");
+            verify(covers, times(2)).find(eq(dl.unsplashQuery()), eq(dl.excludeKeywords()));
+        } finally {
+            service.destroy();
+        }
+    }
+
+    @Test
+    void destinationCacheStoreSetsCoverVersionZeroWhenCoverIsNull() {
+        DestinationCacheStore store = new DestinationCacheStore(null, null, mapper);
+        Instant now = Instant.parse("2026-12-31T05:00:00Z");
+
+        DestinationData noCover = new DestinationData(DestinationData.SCHEMA_VERSION, "k1", "Đà Lạt",
+                11.94, 108.45, Map.of(), null, false, now);
+        assertEquals(0, store.sourceVersions(noCover).path("cover").asInt(-1));
+
+        CoverImage oldCover = new CoverImage("https://images.unsplash.com/a", "A", "https://u", "unsplash", null);
+        DestinationData unversioned = new DestinationData(DestinationData.SCHEMA_VERSION, "k1", "Đà Lạt",
+                11.94, 108.45, Map.of(), oldCover, false, now);
+        assertEquals(0, store.sourceVersions(unversioned).path("cover").asInt(-1));
+
+        CoverImage currentCover = new CoverImage("https://images.unsplash.com/a", "A", "https://u", "unsplash", CoverImage.CURRENT_VERSION);
+        DestinationData versioned = new DestinationData(DestinationData.SCHEMA_VERSION, "k1", "Đà Lạt",
+                11.94, 108.45, Map.of(), currentCover, false, now);
+        assertEquals(CoverImage.CURRENT_VERSION, store.sourceVersions(versioned).path("cover").asInt(-1));
     }
 }

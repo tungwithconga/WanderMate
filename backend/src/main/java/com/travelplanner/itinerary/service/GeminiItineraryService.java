@@ -270,7 +270,8 @@ public class GeminiItineraryService implements ItineraryAi {
                     }
                     Long cost = it.estCostVnd() != null && it.estCostVnd() >= 0 && it.estCostVnd() < 50_000_000 ? it.estCostVnd() : null;
                     CostBasis basis = "PER_GROUP".equals(it.costBasis()) ? CostBasis.PER_GROUP : CostBasis.PER_PERSON;
-                    slots.get(slot).add(new ItineraryItem(
+                    Slot targetSlot = p == null ? slot : OpeningHours.adjustSlot(slot, p.openingHours(), base.date());
+                    slots.get(targetSlot).add(new ItineraryItem(
                             p == null ? null : p.id(), p == null ? null : p.name(), p == null ? null : p.category(),
                             p == null ? null : p.lat(), p == null ? null : p.lon(),
                             it.activity(), it.reason(), it.tip(), cost, cost == null ? null : basis, "ai"));

@@ -2,6 +2,9 @@ package com.travelplanner.itinerary.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.travelplanner.destination.dto.FoodGroup;
+import com.travelplanner.destination.dto.PlaceCard;
+import com.travelplanner.destination.dto.PlaceCategory;
+import com.travelplanner.destination.dto.PlaceDto;
 import com.travelplanner.destination.service.PriceRules;
 import com.travelplanner.itinerary.dto.FoodNote;
 import com.travelplanner.itinerary.dto.Itinerary;
@@ -63,5 +66,39 @@ class GeminiMergeTest {
         assertFalse(rule.aiGenerated());
         assertEquals(2, rule.days().size());
         rule.days().forEach(d -> assertEquals(4, d.slots().size()));
+    }
+
+    @Test
+    void aiItemsClosedDuringAssignedSlotMoveToOpenSlotWhileUnparseableStay() throws Exception {
+        var req = req(1);
+        PlaceCard morningPlace = PlaceCard.of(new PlaceDto(
+                "open-morning", "Bánh căn sáng", PlaceCategory.FOOD, "catering.restaurant",
+                C_LAT, C_LON, null, 1, "Mo-Su 06:00-12:00", null, null, null, List.of(), null, "test"));
+        PlaceCard unknownPlace = PlaceCard.of(new PlaceDto(
+                "open-unknown", "Quán hẹn trước", PlaceCategory.FOOD, "catering.restaurant",
+                C_LAT, C_LON, null, 1, "by appointment", null, null, null, List.of(), null, "test"));
+        var draft = ItineraryClusterer.draft(2, spots(), List.of(morningPlace, unknownPlace), List.of(), C_LAT, C_LON);
+        Itinerary rule = RuleBasedItinerary.build("Đà Lạt", req, draft, List.of(), List.of(), new PriceRules());
+        var in = new ItineraryAi.Input("Đà Lạt", req, draft, List.of(morningPlace, unknownPlace),
+                List.of(), List.of(), rule, null);
+
+        var plan = gemini.parse("""
+                {"summary":"Chuyến vui","days":[{"dayIndex":1,"title":"Ngày 1","slots":[
+                  {"slot":"EVENING","items":[
+                    {"placeId":"open-morning","activity":"Ăn bánh căn"},
+                    {"placeId":"open-unknown","activity":"Ghé quán hẹn trước"}
+                  ]}
+                ]}],"foodNotes":[],"tips":[]}""");
+
+        var allowed = GeminiItineraryService.allowedPlaces(in);
+        Itinerary it = GeminiItineraryService.merge(plan, in, allowed);
+
+        List<ItineraryItem> morning = it.days().get(0).slots().stream()
+                .filter(s -> s.slot() == Slot.MORNING).findFirst().orElseThrow().items();
+        List<ItineraryItem> evening = it.days().get(0).slots().stream()
+                .filter(s -> s.slot() == Slot.EVENING).findFirst().orElseThrow().items();
+
+        assertEquals(List.of("open-morning"), morning.stream().map(ItineraryItem::placeId).toList());
+        assertEquals(List.of("open-unknown"), evening.stream().map(ItineraryItem::placeId).toList());
     }
 }
